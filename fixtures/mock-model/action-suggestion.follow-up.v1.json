@@ -1,0 +1,7 @@
+{
+  "contractVersion": "1.0", "operationId": "op-turn-001",
+  "inputRefs": [{"type": "EVALUATION", "id": "evaluation-001"}, {"type": "MISSING_POINT", "id": "missing-001"}],
+  "producerRole": "ACTION_ADVISOR",
+  "result": {"suggestedAction": "FOLLOW_UP", "targetFocusRefs": [{"type": "MISSING_POINT", "id": "missing-001"}], "shortRationale": "回答方向正确，但缺少失败处理说明", "suggestedDifficulty": "INTERMEDIATE"},
+  "warnings": []
+}

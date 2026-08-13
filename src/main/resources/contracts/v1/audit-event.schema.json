@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:interview-agent:audit:v1:event",
+  "title": "AuditEvent v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["eventId", "sessionId", "sequence", "eventType", "occurredAt", "correlationId", "causationId", "operationId", "idempotencyKeyRef", "producerRole", "componentVersion", "contractVersion", "modelProvider", "modelName", "modelConfigVersion", "promptVersion", "fixtureId", "inputRefs", "outputRefs", "sessionVersionBefore", "sessionVersionAfter", "status", "durationMs", "retryIndex", "errorCategory", "reasonCode", "shortBasis"],
+  "properties": {
+    "eventId": {"$ref": "#/$defs/id"}, "sessionId": {"$ref": "#/$defs/id"}, "sequence": {"type": "integer", "minimum": 1},
+    "eventType": {"enum": ["INTERVIEW_CREATED", "RESUME_SANITIZED", "RESUME_PARSE_STARTED", "RESUME_PARSE_SUCCEEDED", "RESUME_PARSE_FAILED", "PLAN_GENERATION_STARTED", "PLAN_GENERATION_SUCCEEDED", "PLAN_GENERATION_FAILED", "INTERVIEW_READY", "INTERVIEW_STARTED", "QUESTION_GENERATED", "QUESTION_REJECTED", "QUESTION_PRESENTED", "ANSWER_ACCEPTED", "QUESTION_SKIPPED", "ANSWER_EVALUATED", "ACTION_SUGGESTED", "ACTION_DECIDED", "ACTION_OVERRIDDEN", "TOPIC_CLOSED", "TURN_COMMITTED", "OPERATION_TIMED_OUT", "OPERATION_FAILED", "OPERATION_RETRIED", "INTERVIEW_COMPLETED", "INTERVIEW_TERMINATED", "INTERVIEW_FAILED", "IDEMPOTENT_REPLAY_RETURNED"]},
+    "occurredAt": {"type": "string", "format": "date-time"}, "correlationId": {"$ref": "#/$defs/id"},
+    "causationId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]}, "operationId": {"$ref": "#/$defs/id"},
+    "idempotencyKeyRef": {"type": ["string", "null"], "minLength": 1, "maxLength": 64},
+    "producerRole": {"enum": ["INTERVIEW_ENGINE", "APPLICATION_SERVICE", "RESUME_SANITIZER", "RESUME_PARSER", "PLANNER", "ANSWER_EVALUATOR", "ACTION_ADVISOR", "QUESTION_GENERATOR", "SCRIPTED_ADAPTER", "PERSISTENCE", "EVALUATION_RUNNER"]},
+    "componentVersion": {"type": "string", "minLength": 1, "maxLength": 40}, "contractVersion": {"const": "1.0"},
+    "modelProvider": {"type": ["string", "null"], "minLength": 1, "maxLength": 40}, "modelName": {"type": ["string", "null"], "minLength": 1, "maxLength": 120},
+    "modelConfigVersion": {"type": ["string", "null"], "minLength": 1, "maxLength": 40}, "promptVersion": {"type": ["string", "null"], "minLength": 1, "maxLength": 40},
+    "fixtureId": {"type": ["string", "null"], "minLength": 1, "maxLength": 80},
+    "inputRefs": {"type": "array", "maxItems": 30, "items": {"$ref": "#/$defs/ref"}}, "outputRefs": {"type": "array", "maxItems": 30, "items": {"$ref": "#/$defs/ref"}},
+    "sessionVersionBefore": {"type": "integer", "minimum": 0}, "sessionVersionAfter": {"type": "integer", "minimum": 0},
+    "status": {"enum": ["STARTED", "SUCCEEDED", "REJECTED", "FAILED", "TIMED_OUT", "RETRIED", "COMMITTED", "REPLAYED"]},
+    "durationMs": {"type": "integer", "minimum": 0, "maximum": 60000}, "retryIndex": {"type": "integer", "minimum": 0, "maximum": 3},
+    "errorCategory": {"type": ["string", "null"], "minLength": 1, "maxLength": 80},
+    "reasonCode": {"enum": ["NONE", "INPUT_VALIDATION_FAILED", "CONTRACT_SCHEMA_INVALID", "CONTRACT_REFERENCE_INVALID", "DUPLICATE_CAPABILITY_ID", "INVALID_CAPABILITY_PARENT", "CAPABILITY_CYCLE", "UNKNOWN_CAPABILITY_REFERENCE", "NO_TECHNICAL_ANCHOR", "TOPIC_FOLLOW_UP_LIMIT_REACHED", "INTERVIEW_QUESTION_LIMIT_REACHED", "NO_NEXT_TOPIC", "DO_NOT_KNOW_AFTER_SIMPLIFY", "BASIC_DIFFICULTY_FLOOR", "REPEATED_OFF_TOPIC", "LOW_CONFIDENCE_PROTECTION", "ACTION_NOT_ALLOWED", "QUESTION_BUDGET_RESERVED", "SKIPPED_BY_CANDIDATE", "USER_TERMINATED", "PLAN_COMPLETED", "MODEL_TIMEOUT", "MODEL_OUTPUT_INVALID", "QUESTION_DUPLICATE", "QUESTION_POLICY_VIOLATION", "STATE_INTEGRITY_ERROR", "SESSION_VERSION_CONFLICT"]},
+    "shortBasis": {"type": "string", "minLength": 1, "maxLength": 300}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,63}$"},
+    "ref": {"type": "object", "additionalProperties": false, "required": ["type", "id"], "properties": {"type": {"enum": ["RESUME_PROFILE", "EXPERIENCE", "EVIDENCE", "PLAN", "TOPIC", "QUESTION", "ANSWER", "EVALUATION", "MISSING_POINT", "CLARIFICATION_NEED", "CAPABILITY", "SNAPSHOT", "TURN_WORK"]}, "id": {"$ref": "#/$defs/id"}, "version": {"type": "integer", "minimum": 1}}}
+  },
+  "$comment": "sequence is monotonic per session; sessionVersionAfter changes only for committed state transitions; no full resume, answer, prompt, raw model response, API key or hidden reasoning is stored"
+}

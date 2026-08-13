@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:interview-agent:contract:v1:evaluation-and-suggestion",
+  "title": "Physical evaluation and suggestion response v1",
+  "description": "DEC-04 physical response. Each child is also validated against its logical contract before DecisionPolicy runs.",
+  "type": "object", "additionalProperties": false,
+  "required": ["contractVersion", "operationId", "evaluation", "suggestion"],
+  "properties": {
+    "contractVersion": {"const": "1.0"},
+    "operationId": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,63}$"},
+    "evaluation": {"type": "object", "description": "Must independently validate as answer-evaluation.schema.json result."},
+    "suggestion": {"type": "object", "description": "Must independently validate as action-suggestion.schema.json result."}
+  }
+}

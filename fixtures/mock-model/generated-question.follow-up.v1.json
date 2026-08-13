@@ -1,0 +1,7 @@
+{
+  "contractVersion": "1.0", "operationId": "op-question-002",
+  "inputRefs": [{"type": "TOPIC", "id": "topic-001"}, {"type": "MISSING_POINT", "id": "missing-001"}],
+  "producerRole": "QUESTION_GENERATOR",
+  "result": {"questionText": "如果删除缓存失败，你会怎样处理并验证最终一致性？", "questionKind": "DYNAMIC_FOLLOW_UP", "trigger": "FOLLOW_UP", "topicId": "topic-001", "difficulty": "INTERMEDIATE", "focusRefs": [{"type": "MISSING_POINT", "id": "missing-001"}], "sourceRefs": [{"type": "CAPABILITY", "id": "data.redis.cache"}], "generationWarnings": []},
+  "warnings": []
+}

@@ -1,0 +1,11 @@
+package com.interviewagent.domain;
+
+public enum ContractWarningCode {
+    INFORMATION_INSUFFICIENT,
+    SOURCE_CONFLICT,
+    UNCLASSIFIED_CONTENT,
+    AMBIGUOUS_TECHNOLOGY,
+    EVIDENCE_PARTIAL,
+    JD_INFLUENCE_APPLIED,
+    POSSIBLE_DUPLICATE_QUESTION
+}

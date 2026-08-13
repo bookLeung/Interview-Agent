@@ -1,0 +1,9 @@
+{
+  "scriptVersion": "1.1", "scriptStatus": "EXECUTABLE", "contractVersion": "1.0", "scriptId": "MT-002", "title": "事务主题降级后切换",
+  "syntheticResumeRef": "fixtures/profiles/java-backend-profile.v1.json", "planRef": "fixtures/plans/five-topic-plan.v1.json",
+  "coverage": ["DIFFICULTY_DECREASE", "TOPIC_SWITCH"],
+  "steps": [
+    {"step": 1, "topicOrder": 4, "questionKind": "MAIN", "answer": "我不知道 MVCC 是什么。", "expectedAllowedActions": ["SIMPLIFY", "SWITCH_TOPIC"], "preferredAction": "SIMPLIFY", "expectedDifficultyAfter": "BASIC", "notes": "允许且只使用一次简化。"},
+    {"step": 2, "topicOrder": 4, "questionKind": "DYNAMIC_FOLLOW_UP", "answer": "事务的基本概念我也回答不了。", "expectedAllowedActions": ["SWITCH_TOPIC"], "preferredAction": "SWITCH_TOPIC", "expectedDifficultyAfter": "BASIC", "notes": "基础难度仍不会，不能再次降低。"}
+  ]
+}

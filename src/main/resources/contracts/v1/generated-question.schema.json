@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:interview-agent:contract:v1:generated-question",
+  "title": "GeneratedQuestion envelope v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["contractVersion", "operationId", "inputRefs", "producerRole", "result", "warnings"],
+  "properties": {
+    "contractVersion": {"const": "1.0"}, "operationId": {"$ref": "#/$defs/id"},
+    "inputRefs": {"type": "array", "minItems": 2, "maxItems": 20, "items": {"$ref": "#/$defs/ref"}},
+    "producerRole": {"const": "QUESTION_GENERATOR"}, "result": {"$ref": "#/$defs/question"},
+    "warnings": {"type": "array", "maxItems": 10, "uniqueItems": true, "items": {"enum": ["INFORMATION_INSUFFICIENT", "EVIDENCE_PARTIAL", "POSSIBLE_DUPLICATE_QUESTION"]}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,63}$"},
+    "ref": {"type": "object", "additionalProperties": false, "required": ["type", "id"], "properties": {"type": {"enum": ["EXPERIENCE", "EVIDENCE", "TOPIC", "QUESTION", "ANSWER", "EVALUATION", "MISSING_POINT", "CLARIFICATION_NEED", "CAPABILITY"]}, "id": {"$ref": "#/$defs/id"}, "version": {"type": "integer", "minimum": 1}}},
+    "question": {
+      "type": "object", "additionalProperties": false,
+      "required": ["questionText", "questionKind", "trigger", "topicId", "difficulty", "focusRefs", "sourceRefs", "generationWarnings"],
+      "properties": {
+        "questionText": {"type": "string", "minLength": 1, "maxLength": 600},
+        "questionKind": {"enum": ["MAIN", "DYNAMIC_FOLLOW_UP"]},
+        "trigger": {"enum": ["INTERVIEW_START", "SWITCH_TOPIC", "CLARIFY", "FOLLOW_UP", "DEEPEN", "SIMPLIFY"]},
+        "topicId": {"$ref": "#/$defs/id"}, "difficulty": {"enum": ["BASIC", "INTERMEDIATE", "ADVANCED"]},
+        "focusRefs": {"type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true, "items": {"$ref": "#/$defs/ref"}},
+        "sourceRefs": {"type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true, "items": {"$ref": "#/$defs/ref"}},
+        "generationWarnings": {"type": "array", "maxItems": 10, "uniqueItems": true, "items": {"enum": ["INFORMATION_INSUFFICIENT", "EVIDENCE_PARTIAL", "POSSIBLE_DUPLICATE_QUESTION"]}}
+      },
+      "allOf": [
+        {"if": {"properties": {"questionKind": {"const": "MAIN"}}}, "then": {"properties": {"trigger": {"enum": ["INTERVIEW_START", "SWITCH_TOPIC"]}}}},
+        {"if": {"properties": {"questionKind": {"const": "DYNAMIC_FOLLOW_UP"}}}, "then": {"properties": {"trigger": {"enum": ["CLARIFY", "FOLLOW_UP", "DEEPEN", "SIMPLIFY"]}}}}
+      ],
+      "$comment": "topicId, focusRefs and sourceRefs resolve; trigger equals FinalActionDecision; difficulty equals final difficulty; normalized fingerprint is new; exactly one Chinese question without feedback, answer hints or internal evaluation"
+    }
+  }
+}

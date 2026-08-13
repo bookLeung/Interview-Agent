@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:interview-agent:contract:v1:answer-evaluation-input",
+  "title": "AnswerEvaluationInput v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["contractVersion", "operationId", "currentTopic", "currentQuestion", "answer", "priorTurns", "relevantResumeEvidence", "capabilityNodes", "knownMissingPoints", "followUpCount", "simplifyUsed", "previousAction"],
+  "properties": {
+    "contractVersion": {"const": "1.0"}, "operationId": {"$ref": "#/$defs/id"},
+    "currentTopic": {
+      "type": "object", "additionalProperties": false, "required": ["topicId", "objective", "difficulty", "capabilityIds"],
+      "properties": {"topicId": {"$ref": "#/$defs/id"}, "objective": {"type": "string", "minLength": 1, "maxLength": 500}, "difficulty": {"$ref": "#/$defs/difficulty"}, "capabilityIds": {"type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true, "items": {"$ref": "#/$defs/capabilityId"}}}
+    },
+    "currentQuestion": {
+      "type": "object", "additionalProperties": false, "required": ["questionId", "questionText", "questionKind", "trigger", "focusRefs"],
+      "properties": {"questionId": {"$ref": "#/$defs/id"}, "questionText": {"type": "string", "minLength": 1, "maxLength": 600}, "questionKind": {"enum": ["MAIN", "DYNAMIC_FOLLOW_UP"]}, "trigger": {"enum": ["INTERVIEW_START", "SWITCH_TOPIC", "CLARIFY", "FOLLOW_UP", "DEEPEN", "SIMPLIFY"]}, "focusRefs": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"$ref": "#/$defs/ref"}}}
+    },
+    "answer": {
+      "type": "object", "additionalProperties": false, "required": ["answerId", "submissionStatus", "answerText"],
+      "properties": {"answerId": {"$ref": "#/$defs/id"}, "submissionStatus": {"enum": ["NORMAL", "SKIPPED"]}, "answerText": {"type": ["string", "null"], "minLength": 1, "maxLength": 4000}},
+      "allOf": [
+        {"if": {"properties": {"submissionStatus": {"const": "SKIPPED"}}}, "then": {"properties": {"answerText": {"type": "null"}}}},
+        {"if": {"properties": {"submissionStatus": {"const": "NORMAL"}}}, "then": {"properties": {"answerText": {"type": "string"}}}}
+      ]
+    },
+    "priorTurns": {"type": "array", "maxItems": 2, "items": {"$ref": "#/$defs/priorTurn"}},
+    "relevantResumeEvidence": {"type": "array", "maxItems": 20, "items": {"$ref": "#/$defs/evidenceContext"}},
+    "capabilityNodes": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/capabilityContext"}},
+    "knownMissingPoints": {"type": "array", "maxItems": 20, "items": {"$ref": "#/$defs/missingPoint"}},
+    "followUpCount": {"type": "integer", "minimum": 0, "maximum": 2}, "simplifyUsed": {"type": "boolean"},
+    "previousAction": {"oneOf": [{"enum": ["CLARIFY", "FOLLOW_UP", "DEEPEN", "SIMPLIFY", "SWITCH_TOPIC"]}, {"type": "null"}]}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,63}$"},
+    "capabilityId": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z0-9]+)*$", "maxLength": 120},
+    "difficulty": {"enum": ["BASIC", "INTERMEDIATE", "ADVANCED"]},
+    "ref": {"type": "object", "additionalProperties": false, "required": ["type", "id"], "properties": {"type": {"enum": ["EXPERIENCE", "EVIDENCE", "TOPIC", "QUESTION", "ANSWER", "EVALUATION", "MISSING_POINT", "CLARIFICATION_NEED", "CAPABILITY"]}, "id": {"$ref": "#/$defs/id"}, "version": {"type": "integer", "minimum": 1}}},
+    "priorTurn": {"type": "object", "additionalProperties": false, "required": ["questionId", "questionSummary", "answerId", "answerSummary", "evaluationSummary"], "properties": {"questionId": {"$ref": "#/$defs/id"}, "questionSummary": {"type": "string", "minLength": 1, "maxLength": 300}, "answerId": {"$ref": "#/$defs/id"}, "answerSummary": {"type": "string", "minLength": 1, "maxLength": 500}, "evaluationSummary": {"type": "string", "minLength": 1, "maxLength": 300}}},
+    "evidenceContext": {"type": "object", "additionalProperties": false, "required": ["evidenceId", "quote"], "properties": {"evidenceId": {"$ref": "#/$defs/id"}, "quote": {"type": "string", "minLength": 1, "maxLength": 300}}},
+    "capabilityContext": {"type": "object", "additionalProperties": false, "required": ["capabilityId", "name", "description"], "properties": {"capabilityId": {"$ref": "#/$defs/capabilityId"}, "name": {"type": "string", "minLength": 1, "maxLength": 80}, "description": {"type": "string", "minLength": 1, "maxLength": 300}}},
+    "missingPoint": {"type": "object", "additionalProperties": false, "required": ["missingPointId", "description", "capabilityId"], "properties": {"missingPointId": {"$ref": "#/$defs/id"}, "description": {"type": "string", "minLength": 1, "maxLength": 240}, "capabilityId": {"$ref": "#/$defs/capabilityId"}}}
+  },
+  "$comment": "all capability ids exist in the current catalog; focusRefs and known missing points resolve; only current-topic context is included"
+}

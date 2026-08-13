@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:interview-agent:contract:v1:resume-profile",
+  "title": "ResumeProfile envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "operationId", "inputRefs", "producerRole", "result", "warnings"],
+  "properties": {
+    "contractVersion": {"const": "1.0"},
+    "operationId": {"$ref": "#/$defs/id"},
+    "inputRefs": {"type": "array", "minItems": 1, "maxItems": 8, "items": {"$ref": "#/$defs/ref"}},
+    "producerRole": {"const": "RESUME_PARSER"},
+    "result": {"$ref": "#/$defs/profile"},
+    "warnings": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"enum": ["INFORMATION_INSUFFICIENT", "SOURCE_CONFLICT", "UNCLASSIFIED_CONTENT", "AMBIGUOUS_TECHNOLOGY", "EVIDENCE_PARTIAL"]}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,63}$"},
+    "ref": {
+      "type": "object", "additionalProperties": false, "required": ["type", "id"],
+      "properties": {
+        "type": {"enum": ["RESUME_PROFILE", "EXPERIENCE", "EVIDENCE", "PLAN", "TOPIC", "QUESTION", "ANSWER", "EVALUATION", "MISSING_POINT", "CLARIFICATION_NEED", "CAPABILITY", "SNAPSHOT"]},
+        "id": {"$ref": "#/$defs/id"}, "version": {"type": "integer", "minimum": 1, "maximum": 2147483647}
+      }
+    },
+    "stringList": {"type": "array", "maxItems": 30, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 300}},
+    "idList": {"type": "array", "maxItems": 30, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["evidenceId", "quote", "startOffset", "endOffset"],
+      "properties": {
+        "evidenceId": {"$ref": "#/$defs/id"}, "quote": {"type": "string", "minLength": 1, "maxLength": 300},
+        "startOffset": {"type": "integer", "minimum": 0, "maximum": 30000},
+        "endOffset": {"type": "integer", "minimum": 1, "maximum": 30000}
+      },
+      "$comment": "endOffset > startOffset; quote equals sanitizedResumeText[startOffset:endOffset]"
+    },
+    "experience": {
+      "type": "object", "additionalProperties": false,
+      "required": ["experienceId", "type", "responsibilityIds", "achievementIds", "technicalChallenges", "followUpPointIds", "evidenceRefs"],
+      "properties": {
+        "experienceId": {"$ref": "#/$defs/id"}, "type": {"enum": ["INTERNSHIP", "PROJECT"]},
+        "title": {"type": ["string", "null"], "minLength": 1, "maxLength": 120},
+        "period": {"type": ["string", "null"], "minLength": 1, "maxLength": 80},
+        "responsibilityIds": {"$ref": "#/$defs/idList"}, "achievementIds": {"$ref": "#/$defs/idList"},
+        "technicalChallenges": {"$ref": "#/$defs/stringList"}, "followUpPointIds": {"$ref": "#/$defs/idList"},
+        "evidenceRefs": {"allOf": [{"$ref": "#/$defs/idList"}, {"minItems": 1}]}
+      },
+      "$comment": "responsibilityIds, achievementIds, followUpPointIds and evidenceRefs resolve inside result"
+    },
+    "technology": {
+      "type": "object", "additionalProperties": false, "required": ["technologyId", "normalizedName", "originalTerms", "evidenceRefs"],
+      "properties": {
+        "technologyId": {"$ref": "#/$defs/id"}, "normalizedName": {"type": "string", "minLength": 1, "maxLength": 80},
+        "originalTerms": {"type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 80}},
+        "evidenceRefs": {"allOf": [{"$ref": "#/$defs/idList"}, {"minItems": 1}]}
+      }
+    },
+    "responsibility": {
+      "type": "object", "additionalProperties": false, "required": ["responsibilityId", "description", "experienceId", "evidenceRefs"],
+      "properties": {"responsibilityId": {"$ref": "#/$defs/id"}, "description": {"type": "string", "minLength": 1, "maxLength": 300}, "experienceId": {"$ref": "#/$defs/id"}, "evidenceRefs": {"allOf": [{"$ref": "#/$defs/idList"}, {"minItems": 1}]}}
+    },
+    "achievement": {
+      "type": "object", "additionalProperties": false, "required": ["achievementId", "description", "experienceId", "evidenceRefs"],
+      "properties": {"achievementId": {"$ref": "#/$defs/id"}, "description": {"type": "string", "minLength": 1, "maxLength": 300}, "experienceId": {"$ref": "#/$defs/id"}, "evidenceRefs": {"allOf": [{"$ref": "#/$defs/idList"}, {"minItems": 1}]}}
+    },
+    "followUp": {
+      "type": "object", "additionalProperties": false, "required": ["followUpPointId", "direction", "experienceId", "capabilityId", "rationale", "evidenceRefs"],
+      "properties": {
+        "followUpPointId": {"$ref": "#/$defs/id"}, "direction": {"type": "string", "minLength": 1, "maxLength": 240},
+        "experienceId": {"type": ["string", "null"], "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,63}$"},
+        "capabilityId": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z0-9]+)*$", "maxLength": 120},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 300}, "evidenceRefs": {"allOf": [{"$ref": "#/$defs/idList"}, {"minItems": 1}]}
+      },
+      "$comment": "experienceId resolves when non-null; capabilityId exists in capabilityCatalogVersion; evidenceRefs resolve"
+    },
+    "profile": {
+      "type": "object", "additionalProperties": false,
+      "required": ["profileId", "profileVersion", "experiences", "technologies", "claimedResponsibilities", "quantifiedAchievements", "followUpPoints", "parseWarnings", "sourceEvidence"],
+      "properties": {
+        "profileId": {"$ref": "#/$defs/id"}, "profileVersion": {"type": "integer", "minimum": 1},
+        "experiences": {"type": "array", "maxItems": 30, "items": {"$ref": "#/$defs/experience"}},
+        "technologies": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/technology"}},
+        "claimedResponsibilities": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/responsibility"}},
+        "quantifiedAchievements": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/achievement"}},
+        "followUpPoints": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/followUp"}},
+        "parseWarnings": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"enum": ["INFORMATION_INSUFFICIENT", "SOURCE_CONFLICT", "UNCLASSIFIED_CONTENT", "AMBIGUOUS_TECHNOLOGY", "EVIDENCE_PARTIAL"]}},
+        "sourceEvidence": {"type": "array", "minItems": 1, "maxItems": 200, "items": {"$ref": "#/$defs/evidence"}}
+      },
+      "$comment": "all ids are unique within their collection; all foreign ids resolve; at least one technical anchor exists"
+    }
+  }
+}

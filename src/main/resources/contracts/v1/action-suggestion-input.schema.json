@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:interview-agent:contract:v1:action-suggestion-input",
+  "title": "ActionSuggestionInput v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["contractVersion", "operationId", "evaluationRef", "topicId", "currentDifficulty", "followUpCount", "totalQuestionCount", "remainingTopicCount", "remainingQuestionBudget", "simplifyUsed", "consecutiveOffTopicCount", "coverageAssessment", "actionVocabulary"],
+  "properties": {
+    "contractVersion": {"const": "1.0"}, "operationId": {"$ref": "#/$defs/id"},
+    "evaluationRef": {"type": "object", "additionalProperties": false, "required": ["type", "id"], "properties": {"type": {"const": "EVALUATION"}, "id": {"$ref": "#/$defs/id"}, "version": {"type": "integer", "minimum": 1}}},
+    "topicId": {"$ref": "#/$defs/id"}, "currentDifficulty": {"$ref": "#/$defs/difficulty"},
+    "followUpCount": {"type": "integer", "minimum": 0, "maximum": 2}, "totalQuestionCount": {"type": "integer", "minimum": 1, "maximum": 12},
+    "remainingTopicCount": {"type": "integer", "minimum": 0, "maximum": 4}, "remainingQuestionBudget": {"type": "integer", "minimum": 0, "maximum": 11},
+    "simplifyUsed": {"type": "boolean"}, "consecutiveOffTopicCount": {"type": "integer", "minimum": 0, "maximum": 3},
+    "coverageAssessment": {"enum": ["INSUFFICIENT", "SUFFICIENT", "UNKNOWN"]},
+    "actionVocabulary": {"type": "array", "const": ["CLARIFY", "FOLLOW_UP", "DEEPEN", "SIMPLIFY", "SWITCH_TOPIC"]}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,63}$"},
+    "difficulty": {"enum": ["BASIC", "INTERMEDIATE", "ADVANCED"]}
+  },
+  "$comment": "evaluationRef resolves to the answer evaluation from the same operation; counts match the immutable session snapshot"
+}

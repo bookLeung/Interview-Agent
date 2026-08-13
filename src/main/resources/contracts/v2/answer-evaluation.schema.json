@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:interview-agent:contract:v2:answer-evaluation",
+  "title": "AnswerEvaluationFacts envelope v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "operationId", "inputRefs", "producerRole", "result", "warnings"],
+  "properties": {
+    "contractVersion": {"const": "2.0"},
+    "operationId": {"$ref": "#/$defs/id"},
+    "inputRefs": {"type": "array", "minItems": 3, "maxItems": 20, "items": {"$ref": "#/$defs/ref"}},
+    "producerRole": {"const": "ANSWER_EVALUATOR"},
+    "result": {"$ref": "#/$defs/evaluation"},
+    "warnings": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"enum": ["INFORMATION_INSUFFICIENT", "SOURCE_CONFLICT", "EVIDENCE_PARTIAL"]}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$"},
+    "capabilityId": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z0-9]+)*$", "maxLength": 120},
+    "ref": {
+      "type": "object", "additionalProperties": false, "required": ["type", "id"],
+      "properties": {
+        "type": {"enum": ["EXPERIENCE", "EVIDENCE", "TOPIC", "QUESTION", "ANSWER", "MISSING_POINT", "CLARIFICATION_NEED", "CAPABILITY", "ASSESSMENT_PLAN", "REQUIRED_CRITERION"]},
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"type": "integer", "minimum": 1}
+      }
+    },
+    "answerEvidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["evidenceId", "quote", "startOffset", "endOffset", "supports"],
+      "properties": {
+        "evidenceId": {"$ref": "#/$defs/id"},
+        "quote": {"type": "string", "minLength": 1, "maxLength": 240},
+        "startOffset": {"type": "integer", "minimum": 0, "maximum": 4000},
+        "endOffset": {"type": "integer", "minimum": 1, "maximum": 4000},
+        "supports": {
+          "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true,
+          "items": {"enum": ["ANSWER_STATUS", "RELEVANCE", "CORRECTNESS", "COMPLETENESS", "DEPTH", "INTERPRETABILITY", "DIFFICULTY_FIT", "COVERAGE_ASSESSMENT"]}
+        }
+      }
+    },
+    "missingRequiredPoint": {
+      "type": "object", "additionalProperties": false,
+      "required": ["missingPointId", "description", "requirementRef", "capabilityRef"],
+      "properties": {
+        "missingPointId": {"$ref": "#/$defs/id"},
+        "description": {"type": "string", "minLength": 1, "maxLength": 240},
+        "requirementRef": {"$ref": "#/$defs/id"},
+        "capabilityRef": {"oneOf": [{"$ref": "#/$defs/capabilityId"}, {"type": "null"}]}
+      }
+    },
+    "contradiction": {
+      "type": "object", "additionalProperties": false,
+      "required": ["contradictionId", "answerEvidenceRefs", "description"],
+      "properties": {
+        "contradictionId": {"$ref": "#/$defs/id"},
+        "answerEvidenceRefs": {"type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "description": {"type": "string", "minLength": 1, "maxLength": 240}
+      }
+    },
+    "clarificationNeed": {
+      "type": "object", "additionalProperties": false,
+      "required": ["clarificationNeedId", "evidenceRef", "unresolvedMeaning", "judgmentImpact"],
+      "properties": {
+        "clarificationNeedId": {"$ref": "#/$defs/id"},
+        "evidenceRef": {"$ref": "#/$defs/id"},
+        "unresolvedMeaning": {"type": "string", "minLength": 1, "maxLength": 240},
+        "judgmentImpact": {"enum": ["BLOCKS_EVALUATION", "NON_BLOCKING"]}
+      }
+    },
+    "evaluation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["answerStatus", "relevance", "correctness", "completeness", "depth", "confidence", "interpretability", "evidence", "missingRequiredPoints", "contradictions", "clarificationNeeds", "difficultyFit", "coverageAssessment"],
+      "properties": {
+        "answerStatus": {"enum": ["NORMAL", "PARTIAL", "DO_NOT_KNOW", "OFF_TOPIC"]},
+        "relevance": {"enum": ["RELEVANT", "PARTIALLY_RELEVANT", "OFF_TOPIC", "UNKNOWN"]},
+        "correctness": {"enum": ["CORRECT", "MOSTLY_CORRECT", "INCORRECT", "UNKNOWN"]},
+        "completeness": {"enum": ["COMPLETE", "PARTIAL", "INSUFFICIENT", "UNKNOWN"]},
+        "depth": {"enum": ["DEEP", "EXPECTED", "SHALLOW", "UNKNOWN"]},
+        "confidence": {"enum": ["HIGH", "MEDIUM", "LOW"]},
+        "interpretability": {"enum": ["CLEAR", "AMBIGUOUS", "CONTRADICTORY"]},
+        "evidence": {"type": "array", "maxItems": 20, "items": {"$ref": "#/$defs/answerEvidence"}},
+        "missingRequiredPoints": {"type": "array", "maxItems": 20, "items": {"$ref": "#/$defs/missingRequiredPoint"}},
+        "contradictions": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/contradiction"}},
+        "clarificationNeeds": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/clarificationNeed"}},
+        "difficultyFit": {"enum": ["AT_LEVEL", "NEEDS_PREREQUISITE_CHECK", "UNKNOWN"]},
+        "coverageAssessment": {"enum": ["INSUFFICIENT", "SUFFICIENT", "UNKNOWN"]}
+      }
+    }
+  }
+}

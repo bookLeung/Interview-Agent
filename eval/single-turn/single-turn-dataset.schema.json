@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:interview-agent:eval:v1:single-turn-dataset",
+  "title": "Single-turn evaluation dataset v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["datasetVersion", "datasetStatus", "contractVersion", "goldenSetFrozenAt", "freezeApprovedBy", "changeLog", "cases"],
+  "properties": {
+    "datasetVersion": {"type": "string", "pattern": "^[1-9][0-9]*\\.[0-9]+$", "maxLength": 16},
+    "datasetStatus": {"enum": ["DRAFT", "FROZEN"]}, "contractVersion": {"const": "1.0"},
+    "goldenSetFrozenAt": {"type": ["string", "null"], "format": "date-time"},
+    "freezeApprovedBy": {"type": ["string", "null"], "minLength": 1, "maxLength": 80},
+    "changeLog": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/change"}},
+    "cases": {"type": "array", "minItems": 25, "maxItems": 25, "items": {"$ref": "#/$defs/case"}}
+  },
+  "allOf": [
+    {"if": {"properties": {"datasetStatus": {"const": "FROZEN"}}}, "then": {"properties": {"goldenSetFrozenAt": {"type": "string"}, "freezeApprovedBy": {"type": "string"}}}},
+    {"if": {"properties": {"datasetStatus": {"const": "DRAFT"}}}, "then": {"properties": {"goldenSetFrozenAt": {"type": "null"}, "freezeApprovedBy": {"type": "null"}}}}
+  ],
+  "$defs": {
+    "action": {"enum": ["CLARIFY", "FOLLOW_UP", "DEEPEN", "SIMPLIFY", "SWITCH_TOPIC"]},
+    "capabilityId": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z0-9]+)*$", "maxLength": 120},
+    "change": {"type": "object", "additionalProperties": false, "required": ["changedAt", "reason", "affectedCaseIds"], "properties": {"changedAt": {"type": "string", "format": "date-time"}, "reason": {"type": "string", "minLength": 1, "maxLength": 300}, "affectedCaseIds": {"type": "array", "minItems": 1, "maxItems": 25, "uniqueItems": true, "items": {"type": "string", "pattern": "^ST-[0-9]{3}$"}}}},
+    "case": {
+      "type": "object", "additionalProperties": false,
+      "required": ["caseId", "domain", "currentDifficulty", "question", "answer", "allowedActions", "disallowedActions", "preferredAction", "coreMissingPoints", "reasonableFollowUpDirections", "forbiddenDisclosure", "capabilityIds"],
+      "properties": {
+        "caseId": {"type": "string", "pattern": "^ST-[0-9]{3}$"}, "domain": {"enum": ["JAVA", "SPRING", "MYSQL", "REDIS", "PROJECT_EXPERIENCE"]},
+        "currentDifficulty": {"enum": ["BASIC", "INTERMEDIATE", "ADVANCED"]},
+        "question": {"type": "string", "minLength": 1, "maxLength": 600}, "answer": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "allowedActions": {"type": "array", "minItems": 1, "maxItems": 5, "uniqueItems": true, "items": {"$ref": "#/$defs/action"}},
+        "disallowedActions": {"type": "array", "maxItems": 4, "uniqueItems": true, "items": {"$ref": "#/$defs/action"}},
+        "preferredAction": {"$ref": "#/$defs/action"},
+        "coreMissingPoints": {"type": "array", "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 240}},
+        "reasonableFollowUpDirections": {"type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 240}},
+        "forbiddenDisclosure": {"type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 160}},
+        "capabilityIds": {"type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true, "items": {"$ref": "#/$defs/capabilityId"}}
+      },
+      "$comment": "preferredAction is allowed; allowed and disallowed actions do not overlap; capabilityIds exist in catalog v1"
+    }
+  },
+  "$comment": "caseId is unique; each domain has 5 cases; each preferred action has 5 cases; changes never rewrite frozen history without reason"
+}

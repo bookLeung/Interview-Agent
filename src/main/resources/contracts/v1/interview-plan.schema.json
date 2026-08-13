@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:interview-agent:contract:v1:interview-plan",
+  "title": "InterviewPlan envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "operationId", "inputRefs", "producerRole", "result", "warnings"],
+  "properties": {
+    "contractVersion": {"const": "1.0"}, "operationId": {"$ref": "#/$defs/id"},
+    "inputRefs": {"type": "array", "minItems": 2, "maxItems": 8, "items": {"$ref": "#/$defs/ref"}},
+    "producerRole": {"const": "PLANNER"}, "result": {"$ref": "#/$defs/plan"},
+    "warnings": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"enum": ["INFORMATION_INSUFFICIENT", "SOURCE_CONFLICT", "EVIDENCE_PARTIAL", "JD_INFLUENCE_APPLIED"]}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,63}$"},
+    "capabilityId": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z0-9]+)*$", "maxLength": 120},
+    "ref": {
+      "type": "object", "additionalProperties": false, "required": ["type", "id"],
+      "properties": {
+        "type": {"enum": ["RESUME_PROFILE", "EXPERIENCE", "EVIDENCE", "PLAN", "TOPIC", "QUESTION", "ANSWER", "EVALUATION", "MISSING_POINT", "CLARIFICATION_NEED", "CAPABILITY", "SNAPSHOT"]},
+        "id": {"$ref": "#/$defs/id"}, "version": {"type": "integer", "minimum": 1}
+      }
+    },
+    "topic": {
+      "type": "object", "additionalProperties": false,
+      "required": ["topicId", "order", "sourceType", "sourceRefs", "title", "objective", "capabilityIds", "initialDifficulty", "priorityReasonCode", "jdInfluenced", "replacedTopicCandidateId"],
+      "properties": {
+        "topicId": {"$ref": "#/$defs/id"}, "order": {"type": "integer", "minimum": 1, "maximum": 5},
+        "sourceType": {"enum": ["INTERNSHIP", "PROJECT", "EXPERIENCE_RELATED_FOUNDATION", "INDEPENDENT_FOUNDATION"]},
+        "sourceRefs": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"$ref": "#/$defs/ref"}},
+        "title": {"type": "string", "minLength": 1, "maxLength": 120},
+        "objective": {"type": "string", "minLength": 1, "maxLength": 500},
+        "capabilityIds": {"type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true, "items": {"$ref": "#/$defs/capabilityId"}},
+        "initialDifficulty": {"enum": ["BASIC", "INTERMEDIATE", "ADVANCED"]},
+        "priorityReasonCode": {"enum": ["INTERNSHIP_PRIORITY", "PROJECT_PRIORITY", "EXPERIENCE_RELATED_FOUNDATION_FILL", "INDEPENDENT_FOUNDATION_FILL", "JD_REPLACED_LOW_PRIORITY", "CAPABILITY_CATALOG_FALLBACK"]},
+        "jdInfluenced": {"type": "boolean"},
+        "replacedTopicCandidateId": {"type": ["string", "null"], "minLength": 1, "maxLength": 64}
+      },
+      "allOf": [
+        {"if": {"properties": {"jdInfluenced": {"const": true}}}, "then": {"properties": {"replacedTopicCandidateId": {"type": "string"}}}},
+        {"if": {"properties": {"sourceType": {"enum": ["INTERNSHIP", "PROJECT"]}}}, "then": {"properties": {"initialDifficulty": {"const": "INTERMEDIATE"}}}}
+      ],
+      "$comment": "sourceRefs resolve to profile experiences or current catalog capabilities; capabilityIds exist in current catalog"
+    },
+    "plan": {
+      "type": "object", "additionalProperties": false, "required": ["planId", "planVersion", "topics"],
+      "properties": {
+        "planId": {"$ref": "#/$defs/id"}, "planVersion": {"type": "integer", "minimum": 1},
+        "topics": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "#/$defs/topic"}}
+      },
+      "$comment": "topicId values are unique; orders are exactly 1..5; JD never becomes an experience source"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "scriptVersion": "1.1", "scriptStatus": "EXECUTABLE", "contractVersion": "1.0", "scriptId": "MT-001", "title": "缓存主题连续追问、加深并切换",
+  "syntheticResumeRef": "fixtures/profiles/java-backend-profile.v1.json", "planRef": "fixtures/plans/five-topic-plan.v1.json",
+  "coverage": ["CONTINUOUS_FOLLOW_UP", "DIFFICULTY_INCREASE", "TOPIC_SWITCH"],
+  "steps": [
+    {"step": 1, "topicOrder": 1, "questionKind": "MAIN", "answer": "先更新数据库再删除缓存，但我还没说明删除失败怎么办。", "expectedAllowedActions": ["FOLLOW_UP", "SWITCH_TOPIC"], "preferredAction": "FOLLOW_UP", "expectedDifficultyAfter": "INTERMEDIATE", "notes": "围绕失败补偿追问，不泄露方案。"},
+    {"step": 2, "topicOrder": 1, "questionKind": "DYNAMIC_FOLLOW_UP", "answer": "删除失败会重试并记录告警，也可通过订阅变更或定时校验兜底；需要保证重试幂等。", "expectedAllowedActions": ["DEEPEN", "SWITCH_TOPIC"], "preferredAction": "DEEPEN", "expectedDifficultyAfter": "ADVANCED", "notes": "回答充分，增加并发或故障约束。"},
+    {"step": 3, "topicOrder": 1, "questionKind": "DYNAMIC_FOLLOW_UP", "answer": "并发读写时用版本或业务时序避免旧值覆盖，并监控不一致窗口。", "expectedAllowedActions": ["SWITCH_TOPIC"], "preferredAction": "SWITCH_TOPIC", "expectedDifficultyAfter": "ADVANCED", "notes": "已达两次追问上限，规则强制切换。"}
+  ]
+}

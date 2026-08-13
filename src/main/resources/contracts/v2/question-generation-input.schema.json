@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:interview-agent:contract:v2:question-generation-input",
+  "title": "QuestionGenerationInput v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "operationId", "topicDirective", "difficultyDirective", "questionPurpose", "difficultyBefore", "difficultyAfter", "reasonCode", "closeCurrentTopic", "endInterview", "safeFocusDimension", "candidateVisibleCurrentQuestion", "alreadyPresentedQuestions", "outputPolicy", "legacyAction"],
+  "properties": {
+    "contractVersion": {"const": "2.0"},
+    "operationId": {"$ref": "#/$defs/id"},
+    "topicDirective": {"enum": ["CONTINUE_CURRENT", "SWITCH_TOPIC", "END_INTERVIEW"]},
+    "difficultyDirective": {"enum": ["LOWER", "KEEP", "RAISE", "FROM_NEXT_TOPIC_PLAN", "NONE"]},
+    "questionPurpose": {"enum": ["CLARIFY_MEANING", "FILL_REQUIRED_GAP", "ADD_CONSTRAINT", "CHECK_PREREQUISITE", "REFOCUS_TOPIC", "NONE"]},
+    "difficultyBefore": {"$ref": "#/$defs/difficulty"},
+    "difficultyAfter": {"$ref": "#/$defs/difficulty"},
+    "reasonCode": {"type": "string", "minLength": 1, "maxLength": 80},
+    "closeCurrentTopic": {"type": "boolean"},
+    "endInterview": {"type": "boolean"},
+    "safeFocusDimension": {"oneOf": [{"$ref": "#/$defs/focusDimension"}, {"type": "null"}]},
+    "candidateVisibleCurrentQuestion": {"type": "string", "minLength": 1, "maxLength": 600},
+    "alreadyPresentedQuestions": {"type": "array", "maxItems": 12, "items": {"type": "string", "minLength": 1, "maxLength": 600}},
+    "outputPolicy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["language", "maxLength", "singleQuestion", "forbiddenPhrases"],
+      "properties": {
+        "language": {"const": "ZH-CN"},
+        "maxLength": {"type": "integer", "minimum": 20, "maximum": 600},
+        "singleQuestion": {"const": true},
+        "forbiddenPhrases": {"type": "array", "minItems": 1, "maxItems": 30, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 80}}
+      }
+    },
+    "legacyAction": {"enum": ["CLARIFY", "FOLLOW_UP", "DEEPEN", "SIMPLIFY", "SWITCH_TOPIC"]}
+  },
+  "allOf": [
+    {"if": {"properties": {"questionPurpose": {"const": "CLARIFY_MEANING"}}}, "then": {"properties": {"safeFocusDimension": {"type": "null"}}}},
+    {"if": {"properties": {"questionPurpose": {"enum": ["FILL_REQUIRED_GAP", "ADD_CONSTRAINT", "CHECK_PREREQUISITE"]}}}, "then": {"properties": {"safeFocusDimension": {"$ref": "#/$defs/focusDimension"}}}}
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$"},
+    "difficulty": {"enum": ["BASIC", "INTERMEDIATE", "ADVANCED"]},
+    "focusDimension": {"enum": ["DEFINITION", "MECHANISM", "TRIGGER_CONDITION", "TRADE_OFF", "FAILURE_MODE", "RECOVERY", "CONCURRENCY_CONFLICT", "OBSERVABILITY", "EVIDENCE", "BOUNDARY"]}
+  }
+}

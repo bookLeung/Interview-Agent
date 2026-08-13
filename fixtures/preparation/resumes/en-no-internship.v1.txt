@@ -1,0 +1,8 @@
+Education
+Computer Science undergraduate focused on backend engineering and software quality.
+
+Course Reservation Service
+Designed and implemented a Java and Spring Boot backend for course reservations. Built REST APIs, validated requests, and used MySQL transactions with a unique constraint to prevent duplicate bookings. Added integration tests for concurrent submissions and failure recovery.
+
+Cache Practice Project
+Implemented Redis caching for frequently accessed course data. Compared cache-aside update sequences, documented consistency risks, and added metrics for cache misses and request latency.

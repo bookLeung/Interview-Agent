@@ -1,0 +1,15 @@
+package com.interviewagent.audit;
+
+public enum AuditProducer {
+    INTERVIEW_ENGINE,
+    APPLICATION_SERVICE,
+    RESUME_SANITIZER,
+    RESUME_PARSER,
+    PLANNER,
+    ANSWER_EVALUATOR,
+    ACTION_ADVISOR,
+    QUESTION_GENERATOR,
+    SCRIPTED_ADAPTER,
+    PERSISTENCE,
+    EVALUATION_RUNNER
+}

@@ -1,0 +1,16 @@
+{
+  "manifestVersion": "1.0",
+  "fixtures": [
+    {"fixtureId": "profile-java-backend-v1", "path": "fixtures/profiles/java-backend-profile.v1.json", "schema": "src/main/resources/contracts/v1/resume-profile.schema.json"},
+    {"fixtureId": "plan-five-topics-v1", "path": "fixtures/plans/five-topic-plan.v1.json", "schema": "src/main/resources/contracts/v1/interview-plan.schema.json"},
+    {"fixtureId": "evaluation-partial-v1", "path": "fixtures/mock-model/answer-evaluation.partial.v1.json", "schema": "src/main/resources/contracts/v1/answer-evaluation.schema.json"},
+    {"fixtureId": "suggestion-follow-up-v1", "path": "fixtures/mock-model/action-suggestion.follow-up.v1.json", "schema": "src/main/resources/contracts/v1/action-suggestion.schema.json"},
+    {"fixtureId": "question-follow-up-v1", "path": "fixtures/mock-model/generated-question.follow-up.v1.json", "schema": "src/main/resources/contracts/v1/generated-question.schema.json"},
+    {"fixtureId": "resume-zh-with-internship-v1", "path": "fixtures/preparation/resumes/zh-with-internship.v1.txt", "fixtureType": "SANITIZED_RESUME_TEXT", "expectedLanguageHint": "ZH", "hasInternship": true, "hasTechnicalAnchor": true},
+    {"fixtureId": "resume-en-no-internship-v1", "path": "fixtures/preparation/resumes/en-no-internship.v1.txt", "fixtureType": "SANITIZED_RESUME_TEXT", "expectedLanguageHint": "EN", "hasInternship": false, "hasTechnicalAnchor": true},
+    {"fixtureId": "resume-mixed-no-internship-v1", "path": "fixtures/preparation/resumes/mixed-no-internship.v1.txt", "fixtureType": "SANITIZED_RESUME_TEXT", "expectedLanguageHint": "MIXED", "hasInternship": false, "hasTechnicalAnchor": true},
+    {"fixtureId": "resume-no-technical-anchor-v1", "path": "fixtures/preparation/resumes/no-technical-anchor.v1.txt", "fixtureType": "SANITIZED_RESUME_TEXT", "expectedLanguageHint": "ZH", "hasInternship": false, "hasTechnicalAnchor": false},
+    {"fixtureId": "jd-redis-in-scope-v1", "path": "fixtures/preparation/jds/redis-in-scope.v1.txt", "fixtureType": "SANITIZED_JD_TEXT", "expectedScope": "JAVA_BACKEND_CAMPUS"},
+    {"fixtureId": "jd-frontend-out-of-scope-v1", "path": "fixtures/preparation/jds/frontend-out-of-scope.v1.txt", "fixtureType": "SANITIZED_JD_TEXT", "expectedScope": "OUT_OF_SCOPE"}
+  ]
+}

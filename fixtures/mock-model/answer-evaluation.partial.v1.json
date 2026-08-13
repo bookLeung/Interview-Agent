@@ -1,0 +1,12 @@
+{
+  "contractVersion": "1.0", "operationId": "op-turn-001",
+  "inputRefs": [{"type": "TOPIC", "id": "topic-001"}, {"type": "QUESTION", "id": "question-001"}, {"type": "ANSWER", "id": "answer-001"}],
+  "producerRole": "ANSWER_EVALUATOR",
+  "result": {
+    "answerStatus": "PARTIAL", "relevance": "RELEVANT", "correctness": "MOSTLY_CORRECT", "completeness": "PARTIAL", "depth": "SHALLOW", "confidence": "HIGH",
+    "evidence": [{"evidenceId": "answer-evidence-001", "quote": "先更新数据库，再删除缓存", "startOffset": 0, "endOffset": 13, "supports": ["RELEVANCE", "CORRECTNESS"]}],
+    "missingPoints": [{"missingPointId": "missing-001", "description": "未说明删除缓存失败后的处理", "capabilityId": "data.redis.cache"}],
+    "contradictions": [], "clarificationNeeds": [], "coverageAssessment": "INSUFFICIENT"
+  },
+  "warnings": []
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:interview-agent:contract:v2:evaluation-response",
+  "title": "Physical answer evaluation response v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "operationId", "evaluation"],
+  "properties": {
+    "contractVersion": {"const": "2.0"},
+    "operationId": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$"},
+    "evaluation": {"type": "object"}
+  }
+}

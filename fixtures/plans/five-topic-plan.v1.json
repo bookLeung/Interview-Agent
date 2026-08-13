@@ -1,0 +1,17 @@
+{
+  "contractVersion": "1.0",
+  "operationId": "op-plan-001",
+  "inputRefs": [{"type": "RESUME_PROFILE", "id": "profile-001", "version": 1}, {"type": "SNAPSHOT", "id": "catalog-1.0", "version": 1}],
+  "producerRole": "PLANNER",
+  "result": {
+    "planId": "plan-001", "planVersion": 1,
+    "topics": [
+      {"topicId": "topic-001", "order": 1, "sourceType": "INTERNSHIP", "sourceRefs": [{"type": "EXPERIENCE", "id": "exp-intern-001"}], "title": "实习缓存方案", "objective": "核验缓存设计、更新策略与实际职责", "capabilityIds": ["data.redis.cache", "backend.experience.ownership"], "initialDifficulty": "INTERMEDIATE", "priorityReasonCode": "INTERNSHIP_PRIORITY", "jdInfluenced": false, "replacedTopicCandidateId": null},
+      {"topicId": "topic-002", "order": 2, "sourceType": "INTERNSHIP", "sourceRefs": [{"type": "EXPERIENCE", "id": "exp-intern-001"}], "title": "Spring 工程实践", "objective": "结合实习核验事务和代理边界", "capabilityIds": ["spring.transaction", "spring.aop"], "initialDifficulty": "INTERMEDIATE", "priorityReasonCode": "INTERNSHIP_PRIORITY", "jdInfluenced": false, "replacedTopicCandidateId": null},
+      {"topicId": "topic-003", "order": 3, "sourceType": "PROJECT", "sourceRefs": [{"type": "EXPERIENCE", "id": "exp-project-001"}], "title": "预约接口幂等", "objective": "核验重复请求、并发和失败处理", "capabilityIds": ["backend.distributed.idempotency", "backend.engineering.api"], "initialDifficulty": "INTERMEDIATE", "priorityReasonCode": "PROJECT_PRIORITY", "jdInfluenced": false, "replacedTopicCandidateId": null},
+      {"topicId": "topic-004", "order": 4, "sourceType": "PROJECT", "sourceRefs": [{"type": "EXPERIENCE", "id": "exp-project-001"}], "title": "MySQL 事务", "objective": "从预约写入场景考察事务和 MVCC", "capabilityIds": ["data.mysql.transaction"], "initialDifficulty": "INTERMEDIATE", "priorityReasonCode": "PROJECT_PRIORITY", "jdInfluenced": false, "replacedTopicCandidateId": null},
+      {"topicId": "topic-005", "order": 5, "sourceType": "INDEPENDENT_FOUNDATION", "sourceRefs": [{"type": "CAPABILITY", "id": "java.concurrent.executors"}], "title": "Java 线程池", "objective": "考察线程池参数、队列和拒绝策略", "capabilityIds": ["java.concurrent.executors"], "initialDifficulty": "BASIC", "priorityReasonCode": "INDEPENDENT_FOUNDATION_FILL", "jdInfluenced": false, "replacedTopicCandidateId": null}
+    ]
+  },
+  "warnings": []
+}

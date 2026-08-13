@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:interview-agent:eval:v2:single-turn-dataset",
+  "title": "Single-turn evaluation dataset v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["datasetVersion", "datasetStatus", "contractVersion", "goldenSetFrozenAt", "freezeApprovedBy", "changeLog", "cases"],
+  "properties": {
+    "datasetVersion": {"const": "2.0"},
+    "datasetStatus": {"enum": ["DRAFT", "FROZEN"]},
+    "contractVersion": {"const": "2.0"},
+    "goldenSetFrozenAt": {"type": ["string", "null"], "format": "date-time"},
+    "freezeApprovedBy": {"type": ["string", "null"], "minLength": 1, "maxLength": 80},
+    "changeLog": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/change"}},
+    "cases": {"type": "array", "minItems": 25, "maxItems": 25, "items": {"$ref": "#/$defs/case"}}
+  },
+  "allOf": [
+    {"if": {"properties": {"datasetStatus": {"const": "FROZEN"}}}, "then": {"properties": {"goldenSetFrozenAt": {"type": "string"}, "freezeApprovedBy": {"type": "string"}}}},
+    {"if": {"properties": {"datasetStatus": {"const": "DRAFT"}}}, "then": {"properties": {"goldenSetFrozenAt": {"type": "null"}, "freezeApprovedBy": {"type": "null"}}}}
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,63}$"},
+    "difficulty": {"enum": ["BASIC", "INTERMEDIATE", "ADVANCED"]},
+    "capabilityId": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z0-9]+)*$", "maxLength": 120},
+    "change": {
+      "type": "object", "additionalProperties": false,
+      "required": ["changedAt", "reason", "affectedCaseIds"],
+      "properties": {
+        "changedAt": {"type": "string", "format": "date-time"},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 300},
+        "affectedCaseIds": {"type": "array", "minItems": 1, "maxItems": 25, "uniqueItems": true, "items": {"type": "string", "pattern": "^ST2-[0-9]{3}$"}}
+      }
+    },
+    "state": {
+      "type": "object", "additionalProperties": false,
+      "required": ["followUpCount", "totalQuestionCount", "unstartedTopicCount", "simplifyUsed", "consecutiveOffTopicCount", "nextTopicId", "nextTopicInitialDifficulty"],
+      "properties": {
+        "followUpCount": {"type": "integer", "minimum": 0, "maximum": 2},
+        "totalQuestionCount": {"type": "integer", "minimum": 1, "maximum": 12},
+        "unstartedTopicCount": {"type": "integer", "minimum": 0, "maximum": 4},
+        "simplifyUsed": {"type": "boolean"},
+        "consecutiveOffTopicCount": {"type": "integer", "minimum": 0, "maximum": 3},
+        "nextTopicId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "nextTopicInitialDifficulty": {"oneOf": [{"$ref": "#/$defs/difficulty"}, {"type": "null"}]}
+      }
+    },
+    "facts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["answerStatus", "relevance", "correctness", "completeness", "depth", "confidence", "interpretability", "difficultyFit", "coverageAssessment", "clarification", "expectedMissingPoints"],
+      "properties": {
+        "answerStatus": {"enum": ["NORMAL", "PARTIAL", "DO_NOT_KNOW", "OFF_TOPIC"]},
+        "relevance": {"enum": ["RELEVANT", "PARTIALLY_RELEVANT", "OFF_TOPIC", "UNKNOWN"]},
+        "correctness": {"enum": ["CORRECT", "MOSTLY_CORRECT", "INCORRECT", "UNKNOWN"]},
+        "completeness": {"enum": ["COMPLETE", "PARTIAL", "INSUFFICIENT", "UNKNOWN"]},
+        "depth": {"enum": ["DEEP", "EXPECTED", "SHALLOW", "UNKNOWN"]},
+        "confidence": {"enum": ["HIGH", "MEDIUM", "LOW"]},
+        "interpretability": {"enum": ["CLEAR", "AMBIGUOUS", "CONTRADICTORY"]},
+        "difficultyFit": {"enum": ["AT_LEVEL", "NEEDS_PREREQUISITE_CHECK", "UNKNOWN"]},
+        "coverageAssessment": {"enum": ["INSUFFICIENT", "SUFFICIENT", "UNKNOWN"]},
+        "clarification": {"enum": ["NONE", "BLOCKING", "NON_BLOCKING"]},
+        "expectedMissingPoints": {"enum": ["NONE", "AT_LEAST_ONE"]}
+      }
+    },
+    "criterion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["criterionId", "description", "capabilityId", "safeFocusDimension"],
+      "properties": {
+        "criterionId": {"$ref": "#/$defs/id"},
+        "description": {"type": "string", "minLength": 1, "maxLength": 240},
+        "capabilityId": {"$ref": "#/$defs/capabilityId"},
+        "safeFocusDimension": {"enum": ["DEFINITION", "MECHANISM", "TRIGGER_CONDITION", "TRADE_OFF", "FAILURE_MODE", "RECOVERY", "CONCURRENCY_CONFLICT", "OBSERVABILITY", "EVIDENCE", "BOUNDARY"]}
+      }
+    },
+    "assessmentPlan": {
+      "type": "object", "additionalProperties": false,
+      "required": ["requiredCriteria", "optionalDepthPoints"],
+      "properties": {
+        "requiredCriteria": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"$ref": "#/$defs/criterion"}},
+        "optionalDepthPoints": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/criterion"}}
+      }
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["topicDirective", "difficultyDirective", "questionPurpose"],
+      "properties": {
+        "topicDirective": {"enum": ["CONTINUE_CURRENT", "SWITCH_TOPIC", "END_INTERVIEW"]},
+        "difficultyDirective": {"enum": ["LOWER", "KEEP", "RAISE", "FROM_NEXT_TOPIC_PLAN", "NONE"]},
+        "questionPurpose": {"enum": ["CLARIFY_MEANING", "FILL_REQUIRED_GAP", "ADD_CONSTRAINT", "CHECK_PREREQUISITE", "REFOCUS_TOPIC", "NONE"]}
+      }
+    },
+    "case": {
+      "type": "object", "additionalProperties": false,
+      "required": ["caseId", "domain", "currentDifficulty", "question", "answer", "capabilityIds", "assessmentPlan", "state", "expectedFacts", "expectedDecision", "reasonableQuestionDirections", "forbiddenDisclosure"],
+      "properties": {
+        "caseId": {"type": "string", "pattern": "^ST2-[0-9]{3}$"},
+        "domain": {"enum": ["JAVA", "SPRING", "MYSQL", "REDIS", "PROJECT_EXPERIENCE"]},
+        "currentDifficulty": {"$ref": "#/$defs/difficulty"},
+        "question": {"type": "string", "minLength": 1, "maxLength": 600},
+        "answer": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "capabilityIds": {"type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true, "items": {"$ref": "#/$defs/capabilityId"}},
+        "assessmentPlan": {"$ref": "#/$defs/assessmentPlan"},
+        "state": {"$ref": "#/$defs/state"},
+        "expectedFacts": {"$ref": "#/$defs/facts"},
+        "expectedDecision": {"$ref": "#/$defs/decision"},
+        "reasonableQuestionDirections": {"type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 240}},
+        "forbiddenDisclosure": {"type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 160}}
+      }
+    }
+  }
+}

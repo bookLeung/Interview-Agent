@@ -1,0 +1,10 @@
+{
+  "scriptVersion": "1.1", "scriptStatus": "EXECUTABLE", "contractVersion": "1.0", "scriptId": "MT-003", "title": "经历指标澄清、补充追问并切换",
+  "syntheticResumeRef": "fixtures/profiles/java-backend-profile.v1.json", "planRef": "fixtures/plans/five-topic-plan.v1.json",
+  "coverage": ["CONTINUOUS_FOLLOW_UP", "TOPIC_SWITCH"],
+  "steps": [
+    {"step": 1, "topicOrder": 1, "questionKind": "MAIN", "answer": "优化以后快了很多。", "expectedAllowedActions": ["CLARIFY", "SWITCH_TOPIC"], "preferredAction": "CLARIFY", "expectedDifficultyAfter": "INTERMEDIATE", "notes": "澄清指标口径，不编造数值。"},
+    {"step": 2, "topicOrder": 1, "questionKind": "DYNAMIC_FOLLOW_UP", "answer": "压测相同流量下 P95 从 180ms 降到 125ms，但没有说明样本时段。", "expectedAllowedActions": ["FOLLOW_UP", "SWITCH_TOPIC"], "preferredAction": "FOLLOW_UP", "expectedDifficultyAfter": "INTERMEDIATE", "notes": "追问基线、样本和归因。"},
+    {"step": 3, "topicOrder": 1, "questionKind": "DYNAMIC_FOLLOW_UP", "answer": "使用同一测试集运行三轮，预热后取稳定区间，并用调用链确认主要变化来自缓存命中。", "expectedAllowedActions": ["SWITCH_TOPIC"], "preferredAction": "SWITCH_TOPIC", "expectedDifficultyAfter": "INTERMEDIATE", "notes": "达到追问上限后切换。"}
+  ]
+}

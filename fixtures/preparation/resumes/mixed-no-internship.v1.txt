@@ -1,0 +1,8 @@
+教育背景
+计算机相关专业本科在读，主要方向是 Java backend engineering。
+
+课程预约系统 Course Reservation Service
+使用 Spring Boot 和 MySQL 实现预约接口，负责 request validation、transaction boundary 和 duplicate submission handling。通过数据库唯一约束保证并发请求下只创建一条预约记录，并编写 integration tests 覆盖失败重试。
+
+缓存实验 Cache Practice
+使用 Redis 实现课程信息缓存，比较 cache-aside 的更新顺序与一致性风险，记录 cache miss rate 和接口 latency，能够说明异常路径和监控方案。

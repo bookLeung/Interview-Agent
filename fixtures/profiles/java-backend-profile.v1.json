@@ -1,0 +1,36 @@
+{
+  "contractVersion": "1.0",
+  "operationId": "op-profile-001",
+  "inputRefs": [{"type": "SNAPSHOT", "id": "sanitized-resume-001", "version": 1}],
+  "producerRole": "RESUME_PARSER",
+  "result": {
+    "profileId": "profile-001",
+    "profileVersion": 1,
+    "experiences": [
+      {"experienceId": "exp-intern-001", "type": "INTERNSHIP", "title": "Java 后端实习", "period": "2025.07-2025.10", "responsibilityIds": ["resp-001"], "achievementIds": ["achievement-001"], "technicalChallenges": ["缓存与数据库一致性"], "followUpPointIds": ["followup-001"], "evidenceRefs": ["evidence-001"]},
+      {"experienceId": "exp-project-001", "type": "PROJECT", "title": "校园预约系统", "period": null, "responsibilityIds": ["resp-002"], "achievementIds": [], "technicalChallenges": ["接口幂等"], "followUpPointIds": ["followup-002"], "evidenceRefs": ["evidence-002"]}
+    ],
+    "technologies": [
+      {"technologyId": "tech-java", "normalizedName": "Java", "originalTerms": ["Java"], "evidenceRefs": ["evidence-001"]},
+      {"technologyId": "tech-spring-boot", "normalizedName": "Spring Boot", "originalTerms": ["Spring Boot"], "evidenceRefs": ["evidence-001"]},
+      {"technologyId": "tech-redis", "normalizedName": "Redis", "originalTerms": ["Redis"], "evidenceRefs": ["evidence-001"]}
+    ],
+    "claimedResponsibilities": [
+      {"responsibilityId": "resp-001", "description": "负责缓存模块开发", "experienceId": "exp-intern-001", "evidenceRefs": ["evidence-001"]},
+      {"responsibilityId": "resp-002", "description": "负责预约接口", "experienceId": "exp-project-001", "evidenceRefs": ["evidence-002"]}
+    ],
+    "quantifiedAchievements": [
+      {"achievementId": "achievement-001", "description": "接口 P95 延迟降低 30%", "experienceId": "exp-intern-001", "evidenceRefs": ["evidence-001"]}
+    ],
+    "followUpPoints": [
+      {"followUpPointId": "followup-001", "direction": "核验缓存更新与失败补偿", "experienceId": "exp-intern-001", "capabilityId": "data.redis.cache", "rationale": "候选人声明负责缓存模块", "evidenceRefs": ["evidence-001"]},
+      {"followUpPointId": "followup-002", "direction": "核验重复请求处理", "experienceId": "exp-project-001", "capabilityId": "backend.distributed.idempotency", "rationale": "项目存在预约重复提交风险", "evidenceRefs": ["evidence-002"]}
+    ],
+    "parseWarnings": [],
+    "sourceEvidence": [
+      {"evidenceId": "evidence-001", "quote": "负责 Java、Spring Boot 和 Redis 缓存模块，接口 P95 延迟降低 30%", "startOffset": 0, "endOffset": 48},
+      {"evidenceId": "evidence-002", "quote": "校园预约系统中负责预约接口和幂等处理", "startOffset": 49, "endOffset": 67}
+    ]
+  },
+  "warnings": []
+}

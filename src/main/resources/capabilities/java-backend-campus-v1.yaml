@@ -1,0 +1,231 @@
+catalogVersion: "1.0"
+scope: JAVA_BACKEND_CAMPUS
+nodes:
+  - id: java.backend
+    parentId: null
+    name: Java 后端校招能力
+    description: Java 后端实习与校园招聘技术面试的能力范围根节点，只定义考察范围。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [java-backend, campus]
+  - id: java.language
+    parentId: java.backend
+    name: Java 语言基础
+    description: 语言语义、类型系统、异常、集合及常用标准库。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [java]
+  - id: java.language.collections
+    parentId: java.language
+    name: 集合框架
+    description: List、Set、Map 的语义、实现选择与复杂度权衡。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [collections]
+  - id: java.language.generics
+    parentId: java.language
+    name: 泛型与类型擦除
+    description: 泛型约束、通配符、类型擦除及其工程影响。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [generics]
+  - id: java.language.exceptions
+    parentId: java.language
+    name: 异常处理
+    description: 受检与非受检异常、资源释放和异常边界设计。
+    allowedDifficulties: [BASIC, INTERMEDIATE]
+    tags: [exceptions]
+  - id: java.jvm
+    parentId: java.backend
+    name: JVM
+    description: 类加载、运行时内存、垃圾回收和性能诊断基础。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [jvm]
+  - id: java.jvm.memory
+    parentId: java.jvm
+    name: JVM 内存模型
+    description: 运行时数据区、对象分配、可达性与常见内存问题。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [memory]
+  - id: java.jvm.gc
+    parentId: java.jvm
+    name: 垃圾回收
+    description: 回收算法、收集器取舍、停顿和基础调优思路。
+    allowedDifficulties: [INTERMEDIATE, ADVANCED]
+    tags: [gc]
+  - id: java.jvm.classloading
+    parentId: java.jvm
+    name: 类加载
+    description: 类加载生命周期、双亲委派与类隔离问题。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [classloader]
+  - id: java.concurrent
+    parentId: java.backend
+    name: Java 并发
+    description: 线程安全、内存可见性、同步器、线程池和并发容器。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [concurrency]
+  - id: java.concurrent.jmm
+    parentId: java.concurrent
+    name: Java 内存模型
+    description: happens-before、可见性、有序性与原子性。
+    allowedDifficulties: [INTERMEDIATE, ADVANCED]
+    tags: [jmm]
+  - id: java.concurrent.locks
+    parentId: java.concurrent
+    name: 锁与同步器
+    description: synchronized、Lock、AQS 及锁竞争权衡。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [locks, aqs]
+  - id: java.concurrent.executors
+    parentId: java.concurrent
+    name: 线程池
+    description: 线程池参数、任务队列、拒绝策略和生命周期。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [thread-pool]
+  - id: spring
+    parentId: java.backend
+    name: Spring 生态
+    description: Spring 核心容器、Web、事务和 Spring Boot 工程化。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [spring]
+  - id: spring.ioc
+    parentId: spring
+    name: IoC 与 Bean 生命周期
+    description: 依赖注入、Bean 创建流程、作用域与扩展点。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [ioc]
+  - id: spring.aop
+    parentId: spring
+    name: AOP 与代理
+    description: 代理机制、切点语义、自调用限制与典型应用。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [aop, proxy]
+  - id: spring.transaction
+    parentId: spring
+    name: Spring 事务
+    description: 声明式事务、传播行为、隔离级别和失效场景。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [transaction]
+  - id: spring.mvc
+    parentId: spring
+    name: Spring MVC
+    description: 请求处理链路、参数绑定、异常处理和接口设计。
+    allowedDifficulties: [BASIC, INTERMEDIATE]
+    tags: [mvc, http]
+  - id: spring.boot
+    parentId: spring
+    name: Spring Boot
+    description: 自动配置、配置管理、启动流程和运行观测基础。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [spring-boot]
+  - id: data
+    parentId: java.backend
+    name: 数据存储
+    description: 关系型数据库、缓存及其一致性与性能基础。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [data]
+  - id: data.mysql
+    parentId: data
+    name: MySQL
+    description: SQL、索引、事务、锁和查询性能分析。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [mysql]
+  - id: data.mysql.index
+    parentId: data.mysql
+    name: MySQL 索引
+    description: B+Tree、联合索引、覆盖索引和执行计划。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [index]
+  - id: data.mysql.transaction
+    parentId: data.mysql
+    name: MySQL 事务与 MVCC
+    description: ACID、隔离级别、MVCC、锁与一致性读。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [transaction, mvcc]
+  - id: data.mysql.optimization
+    parentId: data.mysql
+    name: SQL 性能优化
+    description: 执行计划、慢查询定位和结构化优化方法。
+    allowedDifficulties: [INTERMEDIATE, ADVANCED]
+    tags: [sql, performance]
+  - id: data.redis
+    parentId: data
+    name: Redis
+    description: 数据结构、持久化、缓存模式和高可用基础。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [redis]
+  - id: data.redis.structures
+    parentId: data.redis
+    name: Redis 数据结构
+    description: 常用数据结构的语义、复杂度和场景选择。
+    allowedDifficulties: [BASIC, INTERMEDIATE]
+    tags: [data-structure]
+  - id: data.redis.cache
+    parentId: data.redis
+    name: 缓存设计
+    description: 穿透、击穿、雪崩、更新策略和一致性权衡。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [cache]
+  - id: data.redis.persistence
+    parentId: data.redis
+    name: Redis 持久化与高可用
+    description: RDB、AOF、复制、哨兵和集群的基础取舍。
+    allowedDifficulties: [INTERMEDIATE, ADVANCED]
+    tags: [persistence, high-availability]
+  - id: backend.distributed
+    parentId: java.backend
+    name: 分布式系统基础
+    description: 一致性、幂等、超时重试、消息与服务治理基础。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [distributed]
+  - id: backend.distributed.idempotency
+    parentId: backend.distributed
+    name: 幂等与重试
+    description: 请求幂等、重复消费、退避重试和失败边界。
+    allowedDifficulties: [INTERMEDIATE, ADVANCED]
+    tags: [idempotency, retry]
+  - id: backend.distributed.messaging
+    parentId: backend.distributed
+    name: 消息队列基础
+    description: 异步解耦、投递语义、顺序、积压和重复消费。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [message-queue]
+  - id: backend.engineering
+    parentId: java.backend
+    name: 后端工程能力
+    description: 接口、测试、可观测性、故障定位和项目权衡。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [engineering]
+  - id: backend.engineering.api
+    parentId: backend.engineering
+    name: API 设计
+    description: HTTP 接口语义、校验、错误处理、幂等与兼容性。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [api]
+  - id: backend.engineering.testing
+    parentId: backend.engineering
+    name: 测试与质量
+    description: 单元、集成、契约测试及可重复验证方法。
+    allowedDifficulties: [BASIC, INTERMEDIATE]
+    tags: [testing]
+  - id: backend.engineering.observability
+    parentId: backend.engineering
+    name: 可观测性与故障定位
+    description: 日志、指标、追踪、告警和结构化排障思路。
+    allowedDifficulties: [BASIC, INTERMEDIATE, ADVANCED]
+    tags: [observability]
+  - id: backend.experience
+    parentId: java.backend
+    name: 项目与实习经历核验
+    description: 通过职责、方案、指标、故障和权衡核验候选人实际参与程度。
+    allowedDifficulties: [INTERMEDIATE, ADVANCED]
+    tags: [experience]
+  - id: backend.experience.ownership
+    parentId: backend.experience
+    name: 职责与贡献
+    description: 区分团队成果与个人职责，核验候选人的具体决策和交付。
+    allowedDifficulties: [INTERMEDIATE, ADVANCED]
+    tags: [ownership]
+  - id: backend.experience.tradeoff
+    parentId: backend.experience
+    name: 技术方案与权衡
+    description: 核验方案选择、替代方案、约束、指标和复盘。
+    allowedDifficulties: [INTERMEDIATE, ADVANCED]
+    tags: [tradeoff]

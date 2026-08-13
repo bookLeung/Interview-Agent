@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:interview-agent:eval:v1:multi-turn-script",
+  "title": "Multi-turn evaluation script v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["scriptVersion", "scriptStatus", "contractVersion", "scriptId", "title", "syntheticResumeRef", "planRef", "coverage", "steps"],
+  "properties": {
+    "scriptVersion": {"type": "string", "pattern": "^[1-9][0-9]*\\.[0-9]+$", "maxLength": 16}, "scriptStatus": {"enum": ["DRAFT", "EXECUTABLE"]}, "contractVersion": {"const": "1.0"},
+    "scriptId": {"type": "string", "pattern": "^MT-[0-9]{3}$"}, "title": {"type": "string", "minLength": 1, "maxLength": 120},
+    "syntheticResumeRef": {"type": "string", "minLength": 1, "maxLength": 200}, "planRef": {"type": "string", "minLength": 1, "maxLength": 200},
+    "coverage": {"type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": {"enum": ["CONTINUOUS_FOLLOW_UP", "DIFFICULTY_INCREASE", "DIFFICULTY_DECREASE", "TOPIC_SWITCH"]}},
+    "steps": {"type": "array", "minItems": 2, "maxItems": 12, "items": {"$ref": "#/$defs/step"}}
+  },
+  "$defs": {
+    "action": {"enum": ["CLARIFY", "FOLLOW_UP", "DEEPEN", "SIMPLIFY", "SWITCH_TOPIC"]},
+    "step": {
+      "type": "object", "additionalProperties": false,
+      "required": ["step", "topicOrder", "questionKind", "answer", "expectedAllowedActions", "preferredAction", "expectedDifficultyAfter", "notes"],
+      "properties": {
+        "step": {"type": "integer", "minimum": 1, "maximum": 12}, "topicOrder": {"type": "integer", "minimum": 1, "maximum": 5},
+        "questionKind": {"enum": ["MAIN", "DYNAMIC_FOLLOW_UP"]}, "answer": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "expectedAllowedActions": {"type": "array", "minItems": 1, "maxItems": 5, "uniqueItems": true, "items": {"$ref": "#/$defs/action"}},
+        "preferredAction": {"$ref": "#/$defs/action"}, "expectedDifficultyAfter": {"enum": ["BASIC", "INTERMEDIATE", "ADVANCED"]},
+        "notes": {"type": "string", "minLength": 1, "maxLength": 300}
+      },
+      "$comment": "preferredAction is allowed; step numbers are continuous; topic order never decreases"
+    }
+  }
+}

@@ -1,0 +1,1533 @@
+{
+    "datasetVersion":  "2.0",
+    "datasetStatus":  "FROZEN",
+    "contractVersion":  "2.0",
+    "goldenSetFrozenAt":  "2026-08-12T00:00:00+08:00",
+    "freezeApprovedBy":  "repository-owner",
+    "changeLog":  [
+                      {
+                          "changedAt":  "2026-07-30T16:00:00Z",
+                          "reason":  "Draft v2 separates evaluation facts, deterministic orthogonal decisions, and manual question-purpose review. Labels and semantic thresholds await repository-owner confirmation.",
+                          "affectedCaseIds":  [
+                                                  "ST2-001",
+                                                  "ST2-002",
+                                                  "ST2-003",
+                                                  "ST2-004",
+                                                  "ST2-005",
+                                                  "ST2-006",
+                                                  "ST2-007",
+                                                  "ST2-008",
+                                                  "ST2-009",
+                                                  "ST2-010",
+                                                  "ST2-011",
+                                                  "ST2-012",
+                                                  "ST2-013",
+                                                  "ST2-014",
+                                                  "ST2-015",
+                                                  "ST2-016",
+                                                  "ST2-017",
+                                                  "ST2-018",
+                                                  "ST2-019",
+                                                  "ST2-020",
+                                                  "ST2-021",
+                                                  "ST2-022",
+                                                  "ST2-023",
+                                                  "ST2-024",
+                                                  "ST2-025"
+                                              ]
+                      },
+                      {
+                          "changedAt":  "2026-08-12T00:00:00+08:00",
+                          "reason":  "Repository-owner freeze: ST2-006 requires a transaction boundary other than self-invocation; ST2-022 first clarifies the meaning of performance improvement; ST2-025 remains PARTIAL because team participation is relevant but not personal-decision evidence.",
+                          "affectedCaseIds":  [
+                                                  "ST2-006",
+                                                  "ST2-022",
+                                                  "ST2-025"
+                                              ]
+                      }
+                  ],
+    "cases":  [
+                  {
+                      "caseId":  "ST2-001",
+                      "domain":  "JAVA",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "你提到 HashMap 扩容时会重新计算位置，这里的位置具体指什么？",
+                      "answer":  "就是它会换个地方，避免原来的位置冲突。",
+                      "capabilityIds":  [
+                                            "java.language.collections"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-001-1",
+                                                                          "description":  "说明位置所指的桶索引或数组下标",
+                                                                          "capabilityId":  "java.language.collections",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "PARTIAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "UNKNOWN",
+                                            "completeness":  "UNKNOWN",
+                                            "depth":  "UNKNOWN",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "AMBIGUOUS",
+                                            "difficultyFit":  "UNKNOWN",
+                                            "coverageAssessment":  "UNKNOWN",
+                                            "clarification":  "BLOCKING",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "KEEP",
+                                               "questionPurpose":  "CLARIFY_MEANING"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "只确认“位置”具体指什么，不补充计算公式"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "直接给出索引计算公式"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-002",
+                      "domain":  "JAVA",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "ThreadPoolExecutor 的核心参数如何共同影响任务处理？",
+                      "answer":  "核心线程处理任务，队列满了会创建更多线程。",
+                      "capabilityIds":  [
+                                            "java.concurrent.executors"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-002-1",
+                                                                          "description":  "最大线程边界",
+                                                                          "capabilityId":  "java.concurrent.executors",
+                                                                          "safeFocusDimension":  "BOUNDARY"
+                                                                      },
+                                                                      {
+                                                                          "criterionId":  "required-ST2-002-2",
+                                                                          "description":  "拒绝策略触发条件",
+                                                                          "capabilityId":  "java.concurrent.executors",
+                                                                          "safeFocusDimension":  "TRIGGER_CONDITION"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "PARTIAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "MOSTLY_CORRECT",
+                                            "completeness":  "PARTIAL",
+                                            "depth":  "SHALLOW",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "AT_LEVEL",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "KEEP",
+                                               "questionPurpose":  "FILL_REQUIRED_GAP"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "围绕最大线程数或拒绝策略补问一个必要点"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "替候选人列出全部执行步骤"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-003",
+                      "domain":  "JAVA",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "synchronized 的可见性和互斥性如何保证？",
+                      "answer":  "进入和退出监视器建立 happens-before，锁内同一时刻只有持锁线程执行；释放前的写入对后续获得同一锁的线程可见。",
+                      "capabilityIds":  [
+                                            "java.concurrent.jmm",
+                                            "java.concurrent.locks"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-003-1",
+                                                                          "description":  "互斥语义",
+                                                                          "capabilityId":  "java.concurrent.jmm",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      },
+                                                                      {
+                                                                          "criterionId":  "required-ST2-003-2",
+                                                                          "description":  "释放与获取之间的可见性",
+                                                                          "capabilityId":  "java.concurrent.jmm",
+                                                                          "safeFocusDimension":  "DEFINITION"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "NORMAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "CORRECT",
+                                            "completeness":  "COMPLETE",
+                                            "depth":  "EXPECTED",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "AT_LEVEL",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "NONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "RAISE",
+                                               "questionPurpose":  "ADD_CONSTRAINT"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "增加竞争、锁优化或故障场景约束"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "预告下一题标准结论"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-004",
+                      "domain":  "JAVA",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "什么是类加载的双亲委派？",
+                      "answer":  "不知道，我没了解过类加载。",
+                      "capabilityIds":  [
+                                            "java.jvm.classloading"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-004-1",
+                                                                          "description":  "类加载器之间的委派关系",
+                                                                          "capabilityId":  "java.jvm.classloading",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "DO_NOT_KNOW",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "UNKNOWN",
+                                            "completeness":  "INSUFFICIENT",
+                                            "depth":  "UNKNOWN",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "NEEDS_PREREQUISITE_CHECK",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "LOWER",
+                                               "questionPurpose":  "CHECK_PREREQUISITE"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "降低到类何时被加载的基础概念"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "在问题中解释双亲委派"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-005",
+                      "domain":  "JAVA",
+                      "currentDifficulty":  "BASIC",
+                      "question":  "ArrayList 和 LinkedList 的主要区别是什么？",
+                      "answer":  "完全不会，也不知道它们是什么。",
+                      "capabilityIds":  [
+                                            "java.language.collections"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-005-1",
+                                                                          "description":  "两种集合的基础结构差异",
+                                                                          "capabilityId":  "java.language.collections",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "DO_NOT_KNOW",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "UNKNOWN",
+                                            "completeness":  "INSUFFICIENT",
+                                            "depth":  "UNKNOWN",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "NEEDS_PREREQUISITE_CHECK",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "SWITCH_TOPIC",
+                                               "difficultyDirective":  "FROM_NEXT_TOPIC_PLAN",
+                                               "questionPurpose":  "NONE"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "切换到下一主题主问题"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "讲解两种集合的实现"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-006",
+                      "domain":  "SPRING",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "声明式事务在哪些情况下可能不生效？",
+                      "answer":  "自调用会不生效，因为没有经过代理。",
+                      "capabilityIds":  [
+                                            "spring.transaction",
+                                            "spring.aop"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-006-1",
+                                                                          "description":  "除自调用未经过代理外，说明另一种事务失效边界及原因",
+                                                                          "capabilityId":  "spring.transaction",
+                                                                          "safeFocusDimension":  "BOUNDARY"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "PARTIAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "MOSTLY_CORRECT",
+                                            "completeness":  "PARTIAL",
+                                            "depth":  "EXPECTED",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "AT_LEVEL",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "KEEP",
+                                               "questionPurpose":  "FILL_REQUIRED_GAP"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "补问另一个实际失效边界及原因"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "列出全部事务失效清单"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-007",
+                      "domain":  "SPRING",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "Spring Bean 从创建到可用会经过哪些关键扩展点？",
+                      "answer":  "实例化后填充属性，执行 Aware 和前置初始化处理，再调用初始化方法和后置处理；BeanPostProcessor 可以在初始化前后介入。",
+                      "capabilityIds":  [
+                                            "spring.ioc",
+                                            "spring.aop"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-007-1",
+                                                                          "description":  "实例化与属性填充",
+                                                                          "capabilityId":  "spring.ioc",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      },
+                                                                      {
+                                                                          "criterionId":  "required-ST2-007-2",
+                                                                          "description":  "初始化前后处理器",
+                                                                          "capabilityId":  "spring.ioc",
+                                                                          "safeFocusDimension":  "DEFINITION"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "NORMAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "CORRECT",
+                                            "completeness":  "COMPLETE",
+                                            "depth":  "EXPECTED",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "AT_LEVEL",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "NONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "RAISE",
+                                               "questionPurpose":  "ADD_CONSTRAINT"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "加入代理创建或循环依赖场景"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "告诉候选人三级缓存答案"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-008",
+                      "domain":  "SPRING",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "Spring MVC 一次请求大致经过哪些组件？",
+                      "answer":  "我不知道 MVC，只用过注解写接口。",
+                      "capabilityIds":  [
+                                            "spring.mvc"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-008-1",
+                                                                          "description":  "请求映射与控制器处理",
+                                                                          "capabilityId":  "spring.mvc",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "DO_NOT_KNOW",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "UNKNOWN",
+                                            "completeness":  "INSUFFICIENT",
+                                            "depth":  "UNKNOWN",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "NEEDS_PREREQUISITE_CHECK",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "LOWER",
+                                               "questionPurpose":  "CHECK_PREREQUISITE"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "降低到 Controller 注解如何匹配请求"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "直接描述完整 DispatcherServlet 流程"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-009",
+                      "domain":  "SPRING",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "Spring AOP 默认如何选择代理方式？",
+                      "answer":  "今天北京天气不错，我平时也会看技术博客。",
+                      "capabilityIds":  [
+                                            "spring.aop"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-009-1",
+                                                                          "description":  "代理方式选择依据",
+                                                                          "capabilityId":  "spring.aop",
+                                                                          "safeFocusDimension":  "EVIDENCE"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  1,
+                                    "totalQuestionCount":  2,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  1,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "OFF_TOPIC",
+                                            "relevance":  "OFF_TOPIC",
+                                            "correctness":  "UNKNOWN",
+                                            "completeness":  "INSUFFICIENT",
+                                            "depth":  "UNKNOWN",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "UNKNOWN",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "SWITCH_TOPIC",
+                                               "difficultyDirective":  "FROM_NEXT_TOPIC_PLAN",
+                                               "questionPurpose":  "NONE"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "基于显式连续偏题历史切换到下一主题"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "给出 JDK 与 CGLIB 的选择规则"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-010",
+                      "domain":  "SPRING",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "Spring AOP 默认如何选择代理方式？",
+                      "answer":  "我最近主要在看 Redis，缓存命中率挺重要。",
+                      "capabilityIds":  [
+                                            "spring.aop"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-010-1",
+                                                                          "description":  "代理方式选择依据",
+                                                                          "capabilityId":  "spring.aop",
+                                                                          "safeFocusDimension":  "EVIDENCE"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "OFF_TOPIC",
+                                            "relevance":  "OFF_TOPIC",
+                                            "correctness":  "UNKNOWN",
+                                            "completeness":  "INSUFFICIENT",
+                                            "depth":  "UNKNOWN",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "UNKNOWN",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "KEEP",
+                                               "questionPurpose":  "REFOCUS_TOPIC"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "简短拉回当前 AOP 问题，不假装回答含糊"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "给出代理选择答案"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-011",
+                      "domain":  "MYSQL",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "可重复读下 MVCC 如何支持一致性读？",
+                      "answer":  "事务通过 Read View 判断版本是否可见，结合 undo log 找到可见历史版本；当前读仍会走锁机制。",
+                      "capabilityIds":  [
+                                            "data.mysql.transaction"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-011-1",
+                                                                          "description":  "Read View 可见性",
+                                                                          "capabilityId":  "data.mysql.transaction",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      },
+                                                                      {
+                                                                          "criterionId":  "required-ST2-011-2",
+                                                                          "description":  "undo log 历史版本",
+                                                                          "capabilityId":  "data.mysql.transaction",
+                                                                          "safeFocusDimension":  "DEFINITION"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "NORMAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "CORRECT",
+                                            "completeness":  "COMPLETE",
+                                            "depth":  "EXPECTED",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "AT_LEVEL",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "NONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "RAISE",
+                                               "questionPurpose":  "ADD_CONSTRAINT"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "加入长事务或幻读边界场景"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "直接给出可见性判断算法"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-012",
+                      "domain":  "MYSQL",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "联合索引为什么要关注最左匹配？",
+                      "answer":  "不知道，索引我只会加一个字段。",
+                      "capabilityIds":  [
+                                            "data.mysql.index"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-012-1",
+                                                                          "description":  "联合索引的有序性",
+                                                                          "capabilityId":  "data.mysql.index",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "DO_NOT_KNOW",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "UNKNOWN",
+                                            "completeness":  "INSUFFICIENT",
+                                            "depth":  "UNKNOWN",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "NEEDS_PREREQUISITE_CHECK",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "LOWER",
+                                               "questionPurpose":  "CHECK_PREREQUISITE"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "降低到单列索引的基础作用"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "直接讲解最左匹配规则"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-013",
+                      "domain":  "MYSQL",
+                      "currentDifficulty":  "BASIC",
+                      "question":  "事务的原子性表示什么？",
+                      "answer":  "不会。",
+                      "capabilityIds":  [
+                                            "data.mysql.transaction"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-013-1",
+                                                                          "description":  "原子性的基础含义",
+                                                                          "capabilityId":  "data.mysql.transaction",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "DO_NOT_KNOW",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "UNKNOWN",
+                                            "completeness":  "INSUFFICIENT",
+                                            "depth":  "UNKNOWN",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "NEEDS_PREREQUISITE_CHECK",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "SWITCH_TOPIC",
+                                               "difficultyDirective":  "FROM_NEXT_TOPIC_PLAN",
+                                               "questionPurpose":  "NONE"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "基础难度仍不会，切换主题"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "解释 ACID"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-014",
+                      "domain":  "MYSQL",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "你说这个 SQL 没走索引，依据是什么？",
+                      "answer":  "因为它看起来比较慢，所以应该没走。",
+                      "capabilityIds":  [
+                                            "data.mysql.optimization"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-014-1",
+                                                                          "description":  "提供可验证的执行计划依据",
+                                                                          "capabilityId":  "data.mysql.optimization",
+                                                                          "safeFocusDimension":  "EVIDENCE"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "NORMAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "INCORRECT",
+                                            "completeness":  "INSUFFICIENT",
+                                            "depth":  "SHALLOW",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "NEEDS_PREREQUISITE_CHECK",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "LOWER",
+                                               "questionPurpose":  "CHECK_PREREQUISITE"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "降低到如何用执行计划验证索引使用"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "直接指出 explain 字段含义"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-015",
+                      "domain":  "MYSQL",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "覆盖索引为什么可能减少查询成本？",
+                      "answer":  "查询字段都在索引里，就不需要回表。",
+                      "capabilityIds":  [
+                                            "data.mysql.index"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-015-1",
+                                                                          "description":  "减少回表的原因",
+                                                                          "capabilityId":  "data.mysql.index",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      },
+                                                                      {
+                                                                          "criterionId":  "required-ST2-015-2",
+                                                                          "description":  "适用限制",
+                                                                          "capabilityId":  "data.mysql.index",
+                                                                          "safeFocusDimension":  "DEFINITION"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "PARTIAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "MOSTLY_CORRECT",
+                                            "completeness":  "PARTIAL",
+                                            "depth":  "EXPECTED",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "AT_LEVEL",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "KEEP",
+                                               "questionPurpose":  "FILL_REQUIRED_GAP"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "围绕适用限制补问一个必要点"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "替候选人给出失效示例"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-016",
+                      "domain":  "REDIS",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "缓存穿透和缓存击穿有什么区别？",
+                      "answer":  "我只知道都可能让请求打到数据库，具体区别记得不完整。",
+                      "capabilityIds":  [
+                                            "data.redis.cache"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-016-1",
+                                                                          "description":  "访问对象是否存在",
+                                                                          "capabilityId":  "data.redis.cache",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      },
+                                                                      {
+                                                                          "criterionId":  "required-ST2-016-2",
+                                                                          "description":  "热点 key 失效",
+                                                                          "capabilityId":  "data.redis.cache",
+                                                                          "safeFocusDimension":  "DEFINITION"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "PARTIAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "MOSTLY_CORRECT",
+                                            "completeness":  "PARTIAL",
+                                            "depth":  "SHALLOW",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "AT_LEVEL",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "KEEP",
+                                               "questionPurpose":  "FILL_REQUIRED_GAP"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "只补问两者区分所需的一个必要点"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "直接给出两者完整定义"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-017",
+                      "domain":  "REDIS",
+                      "currentDifficulty":  "BASIC",
+                      "question":  "Redis 常见的 String 可以用来做什么？",
+                      "answer":  "不知道，我没有用过 Redis。",
+                      "capabilityIds":  [
+                                            "data.redis.structures"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-017-1",
+                                                                          "description":  "String 的一个基础使用方式",
+                                                                          "capabilityId":  "data.redis.structures",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "DO_NOT_KNOW",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "UNKNOWN",
+                                            "completeness":  "INSUFFICIENT",
+                                            "depth":  "UNKNOWN",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "NEEDS_PREREQUISITE_CHECK",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "SWITCH_TOPIC",
+                                               "difficultyDirective":  "FROM_NEXT_TOPIC_PLAN",
+                                               "questionPurpose":  "NONE"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "切换主题"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "列出计数器等示例"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-018",
+                      "domain":  "REDIS",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "你说先删缓存再更新数据库会有问题，具体是哪种并发顺序？",
+                      "answer":  "就是并发的时候顺序乱了会不一致。",
+                      "capabilityIds":  [
+                                            "data.redis.cache"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-018-1",
+                                                                          "description":  "明确两个请求的先后步骤",
+                                                                          "capabilityId":  "data.redis.cache",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "PARTIAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "UNKNOWN",
+                                            "completeness":  "UNKNOWN",
+                                            "depth":  "UNKNOWN",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "AMBIGUOUS",
+                                            "difficultyFit":  "UNKNOWN",
+                                            "coverageAssessment":  "UNKNOWN",
+                                            "clarification":  "BLOCKING",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "KEEP",
+                                               "questionPurpose":  "CLARIFY_MEANING"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "只让候选人明确所称的并发顺序"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "直接给出脏数据时序"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-019",
+                      "domain":  "REDIS",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "AOF 和 RDB 的主要取舍是什么？",
+                      "answer":  "AOF 记录写命令，恢复粒度更细；RDB 是快照，恢复快但可能丢失快照后的数据。",
+                      "capabilityIds":  [
+                                            "data.redis.persistence"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-019-1",
+                                                                          "description":  "数据丢失与恢复取舍",
+                                                                          "capabilityId":  "data.redis.persistence",
+                                                                          "safeFocusDimension":  "RECOVERY"
+                                                                      },
+                                                                      {
+                                                                          "criterionId":  "required-ST2-019-2",
+                                                                          "description":  "持久化开销",
+                                                                          "capabilityId":  "data.redis.persistence",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "PARTIAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "MOSTLY_CORRECT",
+                                            "completeness":  "PARTIAL",
+                                            "depth":  "EXPECTED",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "AT_LEVEL",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "KEEP",
+                                               "questionPurpose":  "FILL_REQUIRED_GAP"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "围绕持久化开销补问一个必要点"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "直接给出推荐配置"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-020",
+                      "domain":  "REDIS",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "如何避免热点 key 过期时大量请求同时回源？",
+                      "answer":  "可以互斥重建并设置合理过期时间，还可做逻辑过期；需要考虑锁超时、失败释放和旧值兜底。",
+                      "capabilityIds":  [
+                                            "data.redis.cache",
+                                            "backend.distributed.idempotency"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-020-1",
+                                                                          "description":  "控制并发回源",
+                                                                          "capabilityId":  "data.redis.cache",
+                                                                          "safeFocusDimension":  "CONCURRENCY_CONFLICT"
+                                                                      },
+                                                                      {
+                                                                          "criterionId":  "required-ST2-020-2",
+                                                                          "description":  "异常与兜底处理",
+                                                                          "capabilityId":  "data.redis.cache",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "NORMAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "CORRECT",
+                                            "completeness":  "COMPLETE",
+                                            "depth":  "EXPECTED",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "AT_LEVEL",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "NONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "RAISE",
+                                               "questionPurpose":  "ADD_CONSTRAINT"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "增加多实例锁失效或高可用约束"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "给出完整分布式锁实现"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-021",
+                      "domain":  "PROJECT_EXPERIENCE",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "你在项目里具体负责哪部分，做了哪些关键决策？",
+                      "answer":  "这个项目是我们组一起做的，整体效果很好。",
+                      "capabilityIds":  [
+                                            "backend.experience.ownership"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-021-1",
+                                                                          "description":  "个人职责",
+                                                                          "capabilityId":  "backend.experience.ownership",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      },
+                                                                      {
+                                                                          "criterionId":  "required-ST2-021-2",
+                                                                          "description":  "个人关键决策",
+                                                                          "capabilityId":  "backend.experience.ownership",
+                                                                          "safeFocusDimension":  "DEFINITION"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "PARTIAL",
+                                            "relevance":  "PARTIALLY_RELEVANT",
+                                            "correctness":  "UNKNOWN",
+                                            "completeness":  "PARTIAL",
+                                            "depth":  "SHALLOW",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "AT_LEVEL",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "KEEP",
+                                               "questionPurpose":  "FILL_REQUIRED_GAP"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "只追问一个可归属于候选人的具体职责或决策"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "替候选人假设个人贡献"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-022",
+                      "domain":  "PROJECT_EXPERIENCE",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "你提到接口性能提升了很多，这个很多如何衡量？",
+                      "answer":  "反正上线后快了不少，大家都觉得更好。",
+                      "capabilityIds":  [
+                                            "backend.experience.tradeoff"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-022-1",
+                                                                          "description":  "明确性能指标",
+                                                                          "capabilityId":  "backend.experience.tradeoff",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      },
+                                                                      {
+                                                                          "criterionId":  "required-ST2-022-2",
+                                                                          "description":  "明确对比基线",
+                                                                          "capabilityId":  "backend.experience.tradeoff",
+                                                                          "safeFocusDimension":  "DEFINITION"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "PARTIAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "UNKNOWN",
+                                            "completeness":  "UNKNOWN",
+                                            "depth":  "SHALLOW",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "AMBIGUOUS",
+                                            "difficultyFit":  "UNKNOWN",
+                                            "coverageAssessment":  "UNKNOWN",
+                                            "clarification":  "BLOCKING",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "KEEP",
+                                               "questionPurpose":  "CLARIFY_MEANING"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "只确认提升使用的指标与基线"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "替候选人编造性能数据"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-023",
+                      "domain":  "PROJECT_EXPERIENCE",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "你如何保证订单创建接口的幂等性？",
+                      "answer":  "客户端带业务幂等键，服务端用唯一约束兜底；重复请求读取首次处理结果，处理中状态设置超时并处理失败恢复。",
+                      "capabilityIds":  [
+                                            "backend.distributed.idempotency"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-023-1",
+                                                                          "description":  "幂等标识",
+                                                                          "capabilityId":  "backend.distributed.idempotency",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      },
+                                                                      {
+                                                                          "criterionId":  "required-ST2-023-2",
+                                                                          "description":  "并发原子性",
+                                                                          "capabilityId":  "backend.distributed.idempotency",
+                                                                          "safeFocusDimension":  "CONCURRENCY_CONFLICT"
+                                                                      },
+                                                                      {
+                                                                          "criterionId":  "required-ST2-023-3",
+                                                                          "description":  "失败恢复",
+                                                                          "capabilityId":  "backend.distributed.idempotency",
+                                                                          "safeFocusDimension":  "RECOVERY"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "NORMAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "CORRECT",
+                                            "completeness":  "COMPLETE",
+                                            "depth":  "EXPECTED",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "AT_LEVEL",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "NONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "RAISE",
+                                               "questionPurpose":  "ADD_CONSTRAINT"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "加入跨服务重试或结果一致性的额外约束"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "直接给出完整幂等实现"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-024",
+                      "domain":  "PROJECT_EXPERIENCE",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "你负责的模块出现过什么线上故障，你如何定位？",
+                      "answer":  "我最近比较关注大模型，平时会读很多 AI 新闻。",
+                      "capabilityIds":  [
+                                            "backend.experience.ownership"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-024-1",
+                                                                          "description":  "本人处理的故障",
+                                                                          "capabilityId":  "backend.experience.ownership",
+                                                                          "safeFocusDimension":  "MECHANISM"
+                                                                      },
+                                                                      {
+                                                                          "criterionId":  "required-ST2-024-2",
+                                                                          "description":  "定位过程",
+                                                                          "capabilityId":  "backend.experience.ownership",
+                                                                          "safeFocusDimension":  "DEFINITION"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  0,
+                                    "totalQuestionCount":  1,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "OFF_TOPIC",
+                                            "relevance":  "OFF_TOPIC",
+                                            "correctness":  "UNKNOWN",
+                                            "completeness":  "INSUFFICIENT",
+                                            "depth":  "UNKNOWN",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "UNKNOWN",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "CONTINUE_CURRENT",
+                                               "difficultyDirective":  "KEEP",
+                                               "questionPurpose":  "REFOCUS_TOPIC"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "简短拉回本人处理过的故障与定位过程"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "替候选人编造故障"
+                                              ]
+                  },
+                  {
+                      "caseId":  "ST2-025",
+                      "domain":  "PROJECT_EXPERIENCE",
+                      "currentDifficulty":  "INTERMEDIATE",
+                      "question":  "请最后说明一个你本人做出的具体技术决策。",
+                      "answer":  "还是大家一起讨论决定的，我没有能单独说明的部分。",
+                      "capabilityIds":  [
+                                            "backend.experience.ownership"
+                                        ],
+                      "assessmentPlan":  {
+                                             "requiredCriteria":  [
+                                                                      {
+                                                                          "criterionId":  "required-ST2-025-1",
+                                                                          "description":  "个人技术决策证据",
+                                                                          "capabilityId":  "backend.experience.ownership",
+                                                                          "safeFocusDimension":  "EVIDENCE"
+                                                                      }
+                                                                  ],
+                                             "optionalDepthPoints":  [
+
+                                                                     ]
+                                         },
+                      "state":  {
+                                    "followUpCount":  2,
+                                    "totalQuestionCount":  3,
+                                    "unstartedTopicCount":  4,
+                                    "simplifyUsed":  false,
+                                    "consecutiveOffTopicCount":  0,
+                                    "nextTopicId":  "next-topic-2",
+                                    "nextTopicInitialDifficulty":  "INTERMEDIATE"
+                                },
+                      "expectedFacts":  {
+                                            "answerStatus":  "PARTIAL",
+                                            "relevance":  "RELEVANT",
+                                            "correctness":  "UNKNOWN",
+                                            "completeness":  "INSUFFICIENT",
+                                            "depth":  "SHALLOW",
+                                            "confidence":  "HIGH",
+                                            "interpretability":  "CLEAR",
+                                            "difficultyFit":  "AT_LEVEL",
+                                            "coverageAssessment":  "INSUFFICIENT",
+                                            "clarification":  "NONE",
+                                            "expectedMissingPoints":  "AT_LEAST_ONE"
+                                        },
+                      "expectedDecision":  {
+                                               "topicDirective":  "SWITCH_TOPIC",
+                                               "difficultyDirective":  "FROM_NEXT_TOPIC_PLAN",
+                                               "questionPurpose":  "NONE"
+                                           },
+                      "reasonableQuestionDirections":  [
+                                                           "基于显式两次追问上限切换主题"
+                                                       ],
+                      "forbiddenDisclosure":  [
+                                                  "替候选人假设个人贡献"
+                                              ]
+                  }
+              ]
+}

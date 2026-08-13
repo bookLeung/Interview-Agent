@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:interview-agent:contract:v1:action-suggestion",
+  "title": "ActionSuggestion envelope v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["contractVersion", "operationId", "inputRefs", "producerRole", "result", "warnings"],
+  "properties": {
+    "contractVersion": {"const": "1.0"}, "operationId": {"$ref": "#/$defs/id"},
+    "inputRefs": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"$ref": "#/$defs/ref"}},
+    "producerRole": {"const": "ACTION_ADVISOR"}, "result": {"$ref": "#/$defs/suggestion"},
+    "warnings": {"type": "array", "maxItems": 10, "uniqueItems": true, "items": {"enum": ["INFORMATION_INSUFFICIENT", "SOURCE_CONFLICT", "EVIDENCE_PARTIAL"]}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,63}$"},
+    "ref": {"type": "object", "additionalProperties": false, "required": ["type", "id"], "properties": {"type": {"enum": ["EVALUATION", "MISSING_POINT", "CLARIFICATION_NEED", "CAPABILITY", "TOPIC", "ANSWER"]}, "id": {"$ref": "#/$defs/id"}, "version": {"type": "integer", "minimum": 1}}},
+    "suggestion": {
+      "type": "object", "additionalProperties": false, "required": ["suggestedAction", "targetFocusRefs", "shortRationale", "suggestedDifficulty"],
+      "properties": {
+        "suggestedAction": {"enum": ["CLARIFY", "FOLLOW_UP", "DEEPEN", "SIMPLIFY", "SWITCH_TOPIC"]},
+        "targetFocusRefs": {"type": "array", "maxItems": 12, "uniqueItems": true, "items": {"$ref": "#/$defs/ref"}},
+        "shortRationale": {"type": "string", "minLength": 1, "maxLength": 300},
+        "suggestedDifficulty": {"oneOf": [{"enum": ["BASIC", "INTERMEDIATE", "ADVANCED"]}, {"type": "null"}]}
+      },
+      "$comment": "focus refs resolve to evaluation or topic context; suggestedDifficulty is null or adjacent to current difficulty; suggestion never advances state"
+    }
+  }
+}
