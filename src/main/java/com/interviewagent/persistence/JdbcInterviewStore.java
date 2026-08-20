@@ -11,29 +11,38 @@ import com.interviewagent.model.gateway.ModelInvocationMetadata;
 import com.interviewagent.model.gateway.ModelInvocationRecord;
 import com.interviewagent.model.gateway.ModelTokenUsage;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import javax.sql.DataSource;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
 public final class JdbcInterviewStore {
+    public static final String FIXED_CANDIDATE_ID = "local-candidate";
+    public static final Duration DEFAULT_TERMINAL_RETENTION = Duration.ofDays(30);
     public static final String FROZEN_PLAN_POLICY_V1 = "FROZEN_PLAN_V1";
     public static final String LEGACY_UNPLANNED_POLICY_V0 = "LEGACY_UNPLANNED_V0";
     private final JdbcTemplate jdbc;
     private final PersistenceJsonCodec codec;
+    private final TransactionTemplate transactions;
 
     public JdbcInterviewStore(DataSource dataSource, PersistenceJsonCodec codec) {
         this.jdbc = new JdbcTemplate(dataSource);
         this.codec = codec;
+        this.transactions = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
     }
 
     public void initializeSchema() {
         jdbc.execute("""
                 CREATE TABLE IF NOT EXISTS interview_snapshot (
                     session_id VARCHAR(64) PRIMARY KEY,
+                    candidate_id VARCHAR(64) NOT NULL DEFAULT 'local-candidate',
                     session_version BIGINT NOT NULL,
                     session_status VARCHAR(32) NOT NULL,
                     snapshot_json CLOB NOT NULL,
@@ -44,6 +53,37 @@ public final class JdbcInterviewStore {
                     last_event_sequence BIGINT NOT NULL,
                     updated_at VARCHAR(40) NOT NULL
                 )
+                """);
+        jdbc.execute("ALTER TABLE interview_snapshot ADD COLUMN IF NOT EXISTS candidate_id VARCHAR(64) NOT NULL DEFAULT 'local-candidate'");
+        jdbc.execute("""
+                ALTER TABLE interview_snapshot ADD COLUMN IF NOT EXISTS active_candidate_id VARCHAR(64)
+                    GENERATED ALWAYS AS (
+                        CASE WHEN session_status IN ('COMPLETED', 'TERMINATED', 'FAILED')
+                             THEN NULL ELSE candidate_id END
+                    )
+                """);
+        jdbc.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_candidate_active_session ON interview_snapshot(active_candidate_id)");
+        jdbc.execute("CREATE INDEX IF NOT EXISTS idx_snapshot_candidate ON interview_snapshot(candidate_id)");
+        jdbc.execute("""
+                CREATE TABLE IF NOT EXISTS candidate_session (
+                    session_id VARCHAR(64) PRIMARY KEY,
+                    candidate_id VARCHAR(64) NOT NULL,
+                    claimed_at VARCHAR(40) NOT NULL,
+                    terminal_at VARCHAR(40),
+                    active_candidate_id VARCHAR(64) GENERATED ALWAYS AS (
+                        CASE WHEN terminal_at IS NULL THEN candidate_id ELSE NULL END
+                    )
+                )
+                """);
+        jdbc.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_candidate_session_active ON candidate_session(active_candidate_id)");
+        jdbc.execute("CREATE INDEX IF NOT EXISTS idx_candidate_session_candidate ON candidate_session(candidate_id)");
+        jdbc.update("""
+                INSERT INTO candidate_session(session_id, candidate_id, claimed_at, terminal_at)
+                SELECT s.session_id, s.candidate_id, s.updated_at,
+                       CASE WHEN s.session_status IN ('COMPLETED', 'TERMINATED', 'FAILED')
+                            THEN s.updated_at ELSE NULL END
+                FROM interview_snapshot s
+                WHERE NOT EXISTS (SELECT 1 FROM candidate_session c WHERE c.session_id=s.session_id)
                 """);
         jdbc.execute("ALTER TABLE interview_snapshot ADD COLUMN IF NOT EXISTS plan_required BOOLEAN NOT NULL DEFAULT FALSE");
         jdbc.execute("ALTER TABLE interview_snapshot ADD COLUMN IF NOT EXISTS assessment_policy_version VARCHAR(40) NOT NULL DEFAULT 'LEGACY_UNPLANNED_V0'");
@@ -229,25 +269,46 @@ public final class JdbcInterviewStore {
     }
 
     public void insertSession(InterviewSession session, String activeWorkId, long lastEventSequence, Instant now) {
-        insertSession(session, activeWorkId, lastEventSequence, now, true, FROZEN_PLAN_POLICY_V1);
+        insertSessionForCandidate(FIXED_CANDIDATE_ID, session, activeWorkId, lastEventSequence, now);
+    }
+
+    public void insertSessionForCandidate(String candidateId, InterviewSession session, String activeWorkId,
+                                          long lastEventSequence, Instant now) {
+        transactions.executeWithoutResult(status -> {
+            if (!claimCandidateSession(candidateId, session.sessionId(), now)) {
+                throw new IllegalStateException("candidate already has an active session: " + candidateId);
+            }
+            insertSession(candidateId, session, activeWorkId, lastEventSequence, now,
+                    true, FROZEN_PLAN_POLICY_V1);
+            markCandidateSessionTerminalIfNeeded(session, now);
+        });
     }
 
     /** Explicit compatibility entry point for pre-assessment-plan snapshots only. */
     public void insertLegacySession(InterviewSession session, String activeWorkId,
                                     long lastEventSequence, Instant now) {
-        insertSession(session, activeWorkId, lastEventSequence, now, false, LEGACY_UNPLANNED_POLICY_V0);
+        transactions.executeWithoutResult(status -> {
+            if (!claimCandidateSession(FIXED_CANDIDATE_ID, session.sessionId(), now)) {
+                throw new IllegalStateException("candidate already has an active session: " + FIXED_CANDIDATE_ID);
+            }
+            insertSession(FIXED_CANDIDATE_ID, session, activeWorkId, lastEventSequence, now,
+                    false, LEGACY_UNPLANNED_POLICY_V0);
+            markCandidateSessionTerminalIfNeeded(session, now);
+        });
     }
 
-    private void insertSession(InterviewSession session, String activeWorkId, long lastEventSequence, Instant now,
+    private void insertSession(String candidateId, InterviewSession session, String activeWorkId,
+                               long lastEventSequence, Instant now,
                                boolean planRequired, String assessmentPolicyVersion) {
+        requireCandidateId(candidateId);
         String json = codec.write(session);
         jdbc.update("""
-                        INSERT INTO interview_snapshot(session_id, session_version, session_status, snapshot_json,
+                        INSERT INTO interview_snapshot(session_id, candidate_id, session_version, session_status, snapshot_json,
                             snapshot_hash, active_work_id, plan_required, assessment_policy_version,
                             last_event_sequence, updated_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
-                session.sessionId(), session.sessionVersion(), session.sessionStatus().name(), json,
+                session.sessionId(), candidateId, session.sessionVersion(), session.sessionStatus().name(), json,
                 codec.hash(json), activeWorkId, planRequired, assessmentPolicyVersion,
                 lastEventSequence, now.toString());
     }
@@ -429,6 +490,7 @@ public final class JdbcInterviewStore {
         if (updated != 1) {
             throw new OptimisticSnapshotLockException(sessionId, expectedVersion);
         }
+        markCandidateSessionTerminalIfNeeded(session, now);
     }
 
     public void updateAuditSequence(String sessionId, long sessionVersion, long lastEventSequence, Instant now) {
@@ -456,6 +518,158 @@ public final class JdbcInterviewStore {
                         resultSet.getString("assessment_policy_version")),
                 sessionId);
         return values.stream().findFirst();
+    }
+
+    public Optional<StoredSession> findActiveSession() {
+        return findActiveSessionByCandidateId(FIXED_CANDIDATE_ID);
+    }
+
+    public Optional<StoredSession> findActiveSessionByCandidateId(String candidateId) {
+        requireCandidateId(candidateId);
+        List<StoredSession> values = jdbc.query("""
+                        SELECT snapshot_json, snapshot_hash, active_work_id, last_event_sequence,
+                               plan_required, assessment_policy_version
+                        FROM interview_snapshot
+                        WHERE candidate_id=?
+                          AND session_status NOT IN ('COMPLETED', 'TERMINATED', 'FAILED')
+                        """,
+                (resultSet, rowNum) -> new StoredSession(
+                        codec.read(resultSet.getString("snapshot_json"), InterviewSession.class),
+                        resultSet.getString("active_work_id"),
+                        resultSet.getLong("last_event_sequence"),
+                        resultSet.getString("snapshot_hash"),
+                        resultSet.getBoolean("plan_required"),
+                        resultSet.getString("assessment_policy_version")),
+                candidateId);
+        return values.stream().findFirst();
+    }
+
+    public Optional<String> findActiveSessionId(String candidateId) {
+        requireCandidateId(candidateId);
+        List<String> values = jdbc.queryForList("""
+                SELECT session_id FROM candidate_session WHERE candidate_id=? AND terminal_at IS NULL
+                """, String.class, candidateId);
+        return values.stream().findFirst();
+    }
+
+    /**
+     * Atomically reserves the candidate's single active-session slot. Repeating the same claim is idempotent.
+     */
+    public boolean claimCandidateSession(String candidateId, String sessionId, Instant now) {
+        requireCandidateId(candidateId);
+        if (sessionId == null || sessionId.isBlank() || now == null) {
+            throw new IllegalArgumentException("sessionId and now are required");
+        }
+        Integer owned = jdbc.queryForObject("""
+                        SELECT COUNT(*) FROM candidate_session WHERE session_id=? AND candidate_id=?
+                        """, Integer.class, sessionId, candidateId);
+        if (owned != null && owned == 1) {
+            return true;
+        }
+        try {
+            return jdbc.update("""
+                    INSERT INTO candidate_session(session_id, candidate_id, claimed_at, terminal_at)
+                    VALUES (?, ?, ?, NULL)
+                    """, sessionId, candidateId, now.toString()) == 1;
+        } catch (DataIntegrityViolationException conflict) {
+            return false;
+        }
+    }
+
+    public boolean isSessionOwnedByCandidate(String sessionId, String candidateId) {
+        requireCandidateId(candidateId);
+        Integer count = jdbc.queryForObject("""
+                        SELECT COUNT(*) FROM candidate_session WHERE session_id=? AND candidate_id=?
+                        """, Integer.class, sessionId, candidateId);
+        return count != null && count == 1;
+    }
+
+    public boolean candidateOwnsSession(String candidateId, String sessionId) {
+        return isSessionOwnedByCandidate(sessionId, candidateId);
+    }
+
+    public boolean deleteSession(String sessionId) {
+        return deleteSessionForCandidate(FIXED_CANDIDATE_ID, sessionId);
+    }
+
+    /** Deletes the aggregate only when it belongs to the supplied candidate. */
+    public boolean deleteSessionForCandidate(String candidateId, String sessionId) {
+        requireCandidateId(candidateId);
+        if (sessionId == null || sessionId.isBlank()) {
+            throw new IllegalArgumentException("sessionId must not be blank");
+        }
+        Boolean deleted = transactions.execute(status -> {
+            Integer owned = jdbc.queryForObject("""
+                            SELECT COUNT(*) FROM candidate_session WHERE session_id=? AND candidate_id=?
+                            """, Integer.class, sessionId, candidateId);
+            if (owned == null || owned != 1) {
+                return false;
+            }
+            deleteSessionChildren(sessionId);
+            jdbc.update("DELETE FROM interview_snapshot WHERE session_id=? AND candidate_id=?", sessionId, candidateId);
+            return jdbc.update("DELETE FROM candidate_session WHERE session_id=? AND candidate_id=?",
+                    sessionId, candidateId) == 1;
+        });
+        return Boolean.TRUE.equals(deleted);
+    }
+
+    public boolean deleteInterview(String candidateId, String sessionId) {
+        return deleteSessionForCandidate(candidateId, sessionId);
+    }
+
+    /** Applies the default optional retention policy to all terminal sessions. */
+    public int deleteExpiredTerminalSessions(Instant now) {
+        return deleteTerminalSessionsUpdatedBefore(now.minus(DEFAULT_TERMINAL_RETENTION));
+    }
+
+    public int deleteTerminalSessionsUpdatedBefore(Instant cutoff) {
+        if (cutoff == null) {
+            throw new IllegalArgumentException("cutoff must not be null");
+        }
+        Integer deleted = transactions.execute(status -> {
+            List<String> sessionIds = jdbc.queryForList("""
+                            SELECT session_id FROM interview_snapshot
+                            WHERE session_status IN ('COMPLETED', 'TERMINATED', 'FAILED') AND updated_at < ?
+                            """, String.class, cutoff.toString());
+            for (String sessionId : sessionIds) {
+                deleteSessionChildren(sessionId);
+            }
+            if (sessionIds.isEmpty()) {
+                return 0;
+            }
+            int snapshotCount = jdbc.update("""
+                            DELETE FROM interview_snapshot
+                            WHERE session_status IN ('COMPLETED', 'TERMINATED', 'FAILED') AND updated_at < ?
+                            """, cutoff.toString());
+            jdbc.update("""
+                    DELETE FROM candidate_session c WHERE c.terminal_at IS NOT NULL
+                      AND NOT EXISTS (SELECT 1 FROM interview_snapshot s WHERE s.session_id=c.session_id)
+                    """);
+            return snapshotCount;
+        });
+        return deleted == null ? 0 : deleted;
+    }
+
+    public int deleteExpiredInterviews(Instant cutoff) {
+        return deleteTerminalSessionsUpdatedBefore(cutoff);
+    }
+
+    private void deleteSessionChildren(String sessionId) {
+        jdbc.update("DELETE FROM model_invocation WHERE session_id=?", sessionId);
+        jdbc.update("DELETE FROM idempotency_record WHERE session_id=?", sessionId);
+        jdbc.update("DELETE FROM audit_event WHERE session_id=?", sessionId);
+        jdbc.update("DELETE FROM turn_work WHERE session_id=?", sessionId);
+        jdbc.update("DELETE FROM preparation_work WHERE session_id=?", sessionId);
+        jdbc.update("DELETE FROM preparation_context WHERE session_id=?", sessionId);
+        jdbc.update("DELETE FROM question_bundle WHERE session_id=?", sessionId);
+        jdbc.update("DELETE FROM state_integrity_incident WHERE session_id=?", sessionId);
+    }
+
+    private void markCandidateSessionTerminalIfNeeded(InterviewSession session, Instant now) {
+        if (session.terminal()) {
+            jdbc.update("UPDATE candidate_session SET terminal_at=? WHERE session_id=? AND terminal_at IS NULL",
+                    now.toString(), session.sessionId());
+        }
     }
 
     /** Serializes audit-sequence allocation across application instances. Must run in a transaction. */
@@ -739,7 +953,7 @@ public final class JdbcInterviewStore {
     public long countRows(String tableName) {
         if (!List.of("interview_snapshot", "audit_event", "turn_work", "idempotency_record", "question_bundle",
                 "state_integrity_incident", "model_invocation", "preparation_context",
-                "preparation_work").contains(tableName)) {
+                "preparation_work", "candidate_session").contains(tableName)) {
             throw new IllegalArgumentException("unsupported table");
         }
         Long count = jdbc.queryForObject("SELECT COUNT(*) FROM " + tableName, Long.class);
@@ -832,5 +1046,11 @@ public final class JdbcInterviewStore {
 
     private String bounded(String value, int maxLength) {
         return value == null ? null : value.substring(0, Math.min(value.length(), maxLength));
+    }
+
+    private void requireCandidateId(String candidateId) {
+        if (candidateId == null || candidateId.isBlank() || candidateId.length() > 64) {
+            throw new IllegalArgumentException("candidateId must contain 1 to 64 characters");
+        }
     }
 }

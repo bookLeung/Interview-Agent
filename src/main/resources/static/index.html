@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f1e8">
+  <title>Java 模拟面试</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Java 模拟面试首页">
+      <span class="brand-mark" aria-hidden="true">J</span>
+      <span>Java 模拟面试</span>
+    </a>
+    <ol class="steps" aria-label="面试进度">
+      <li data-step="prepare"><span>1</span>准备</li>
+      <li data-step="interview"><span>2</span>面试</li>
+      <li data-step="review"><span>3</span>复盘</li>
+    </ol>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="boot-view" class="panel status-panel" aria-labelledby="boot-title">
+      <div class="spinner" aria-hidden="true"></div>
+      <h1 id="boot-title">正在恢复面试状态</h1>
+      <p class="muted">请稍候，我们会以后端保存的进度为准。</p>
+    </section>
+
+    <section id="prepare-view" class="panel" hidden aria-labelledby="prepare-title">
+      <p class="eyebrow">面试准备</p>
+      <h1 id="prepare-title">从你的真实经历开始</h1>
+      <p class="lead">上传 PDF 简历，或直接粘贴简历文字。我们会先处理隐私信息，再准备一场针对 Java 后端岗位的面试。</p>
+
+      <form id="prepare-form" novalidate>
+        <fieldset>
+          <legend>简历 <span aria-hidden="true">*</span></legend>
+          <div class="input-choice">
+            <label class="file-drop" for="resume-file">
+              <span class="file-title">上传 PDF 简历</span>
+              <span id="file-name" class="muted">最大 5 MiB，不支持扫描图片</span>
+              <input id="resume-file" name="resumeFile" type="file" accept="application/pdf,.pdf">
+            </label>
+            <span class="or" aria-hidden="true">或</span>
+            <label for="resume-text">粘贴简历文字</label>
+            <textarea id="resume-text" name="resumeText" rows="9" maxlength="20000" placeholder="粘贴教育经历、实习、项目和技术栈等内容"></textarea>
+            <div class="field-meta"><span>两种方式选择其一</span><span id="resume-count">0 / 20000</span></div>
+          </div>
+        </fieldset>
+
+        <label for="jd-text">岗位 JD <span class="optional">选填</span></label>
+        <textarea id="jd-text" name="jdText" rows="5" maxlength="20000" placeholder="粘贴目标岗位描述，帮助调整面试重点"></textarea>
+        <div class="field-meta"><span></span><span id="jd-count">0 / 20000</span></div>
+
+        <p class="privacy-note">原始 PDF 仅用于提取内容，默认在处理后删除。本场数据可在复盘页一并删除。</p>
+        <div id="prepare-error" class="message error" role="alert" hidden></div>
+        <button class="primary full" type="submit">生成面试</button>
+      </form>
+    </section>
+
+    <section id="ready-view" class="panel status-panel" hidden aria-labelledby="ready-title">
+      <div class="success-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="m6 12 4 4 8-9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <p class="eyebrow">准备完成</p>
+      <h1 id="ready-title">可以开始了</h1>
+      <p class="lead">面试过程中不会展示答案或即时评价。你可以按真实面试的方式作答，不需要追求完美措辞。</p>
+      <div id="ready-error" class="message error" role="alert" hidden></div>
+      <button id="start-button" class="primary full" type="button">开始面试</button>
+    </section>
+
+    <section id="interview-view" class="panel interview-panel" hidden aria-labelledby="question-title">
+      <div class="interview-meta">
+        <span id="topic-progress">面试进行中</span>
+        <span id="question-count"></span>
+      </div>
+      <p class="eyebrow">面试官</p>
+      <h1 id="question-title" class="question">正在加载当前问题…</h1>
+
+      <form id="answer-form" novalidate>
+        <label for="answer-text">你的回答</label>
+        <textarea id="answer-text" rows="10" maxlength="4000" placeholder="像真实面试一样组织思路并作答" required></textarea>
+        <div class="field-meta"><span>提交后不可修改</span><span id="answer-count">0 / 4000</span></div>
+        <div id="interview-error" class="message error" role="alert" hidden></div>
+        <div class="answer-actions">
+          <button id="submit-answer" class="primary" type="submit">提交回答</button>
+          <button id="skip-button" class="secondary" type="button">跳过这题</button>
+        </div>
+      </form>
+      <button id="terminate-button" class="text-button danger-text" type="button">结束本场面试</button>
+    </section>
+
+    <section id="failure-view" class="panel status-panel" hidden aria-labelledby="failure-title">
+      <div class="failure-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path d="M12 7v6m0 4h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </div>
+      <p class="eyebrow">处理未完成</p>
+      <h1 id="failure-title">这一步遇到了一点问题</h1>
+      <p id="failure-copy" class="lead">面试进度没有推进，你可以安全重试。</p>
+      <div id="failure-error" class="message error" role="alert" hidden></div>
+      <button id="retry-button" class="primary full" type="button">重试当前步骤</button>
+      <button id="refresh-button" class="secondary full" type="button">重新获取状态</button>
+    </section>
+
+    <section id="review-view" class="panel review-panel" hidden aria-labelledby="review-title">
+      <p class="eyebrow">面试复盘</p>
+      <h1 id="review-title">本场面试已结束</h1>
+      <p id="review-summary" class="lead"></p>
+      <dl id="review-stats" class="stats"></dl>
+      <div id="review-topics" class="topic-list"></div>
+      <div id="review-error" class="message error" role="alert" hidden></div>
+      <button id="delete-button" class="secondary danger full" type="button">删除本场数据</button>
+    </section>
+
+    <section id="loading-view" class="loading-overlay" hidden aria-live="polite" aria-busy="true">
+      <div class="loading-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <h2 id="loading-title">正在处理</h2>
+        <p id="loading-copy" class="muted">请稍候，不要重复提交。</p>
+        <p id="slow-copy" class="slow-note" hidden>处理时间比平时稍长，你可以离开页面，稍后回来恢复进度。</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-copy">
+    <form method="dialog">
+      <h2 id="confirm-title">请确认</h2>
+      <p id="confirm-copy"></p>
+      <div class="dialog-actions">
+        <button value="cancel" class="secondary">取消</button>
+        <button id="confirm-action" value="confirm" class="danger">确认</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="announcer" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

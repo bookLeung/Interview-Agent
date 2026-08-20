@@ -2,6 +2,13 @@ package com.interviewagent.developerapi;
 
 import com.interviewagent.adapter.input.LanguageHintDetector;
 import com.interviewagent.adapter.input.ResumeSanitizer;
+import com.interviewagent.adapter.model.ModelBackedPreparationGateway;
+import com.interviewagent.adapter.model.ModelBackedTurnProcessingGateway;
+import com.interviewagent.adapter.model.mimo.MimoEnvironmentConfig;
+import com.interviewagent.adapter.model.mimo.MimoModelConfig;
+import com.interviewagent.adapter.model.mimo.MimoOpenAiModelGateway;
+import com.interviewagent.adapter.model.structured.StructuredOutputProcessor;
+import com.interviewagent.adapter.model.structured.StructuredPromptTemplates;
 import com.interviewagent.application.*;
 import com.interviewagent.application.journey.InterviewJourneyService;
 import com.interviewagent.application.preparation.*;
@@ -13,6 +20,7 @@ import com.interviewagent.model.gateway.*;
 import com.interviewagent.persistence.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
@@ -29,29 +37,63 @@ import java.util.concurrent.atomic.AtomicLong;
 @Configuration(proxyBeanMethods = false)
 public class LocalDeveloperApiConfiguration {
     @Bean
-    DataSource developerApiDataSource() {
-        return new DriverManagerDataSource("jdbc:h2:mem:developer-api;DB_CLOSE_DELAY=-1;MODE=PostgreSQL", "sa", "");
+    DataSource developerApiDataSource(
+            @Value("${interview.datasource.url:jdbc:h2:file:./data/interview-agent;AUTO_SERVER=TRUE;MODE=PostgreSQL}")
+            String url) {
+        return new DriverManagerDataSource(url, "sa", "");
     }
 
     @Bean
-    InterviewJourneyService interviewJourneyService(DataSource developerApiDataSource) throws Exception {
-        PersistenceJsonCodec codec = new PersistenceJsonCodec();
-        JdbcInterviewStore store = new JdbcInterviewStore(developerApiDataSource, codec);
+    PersistenceJsonCodec persistenceJsonCodec() {
+        return new PersistenceJsonCodec();
+    }
+
+    @Bean
+    JdbcInterviewStore jdbcInterviewStore(DataSource developerApiDataSource,
+                                          PersistenceJsonCodec persistenceJsonCodec) {
+        JdbcInterviewStore store = new JdbcInterviewStore(developerApiDataSource, persistenceJsonCodec);
         store.initializeSchema();
+        return store;
+    }
+
+    @Bean
+    InterviewJourneyService interviewJourneyService(DataSource developerApiDataSource,
+                                                     PersistenceJsonCodec codec,
+                                                     JdbcInterviewStore store,
+                                                     @Value("${interview.model.provider:scripted}") String provider) throws Exception {
         Clock clock = Clock.systemUTC();
-        IdentifierGenerator ids = new LocalIdentifiers();
+        IdentifierGenerator ids = "mimo".equalsIgnoreCase(provider)
+                ? new UuidIdentifierGenerator() : new LocalIdentifiers();
         InterviewInvariantChecker invariants = new InterviewInvariantChecker();
         AuditTrailIntegrityVerifier verifier = new AuditTrailIntegrityVerifier(store, codec, invariants);
         DataSourceTransactionManager transactions = new DataSourceTransactionManager(developerApiDataSource);
         CapabilityCatalog catalog = new CapabilityCatalogLoader().loadClasspath("/capabilities/java-backend-campus-v1.yaml");
+        PreparationProcessingGateway preparationGateway;
+        TurnProcessingGateway turnGateway;
+        if ("mimo".equalsIgnoreCase(provider)) {
+            MimoModelConfig modelConfig = MimoEnvironmentConfig.fromProcessEnvironment();
+            MimoOpenAiModelGateway modelGateway = new MimoOpenAiModelGateway(modelConfig, clock);
+            StructuredPromptTemplates prompts = new StructuredPromptTemplates();
+            StructuredOutputProcessor processor = new StructuredOutputProcessor();
+            JdbcModelInvocationRecorder recorder = new JdbcModelInvocationRecorder(store);
+            preparationGateway = new ModelBackedPreparationGateway(
+                    modelGateway, prompts, processor, recorder, ids);
+            turnGateway = new ModelBackedTurnProcessingGateway(
+                    modelGateway, prompts, processor, recorder, ids, modelConfig.modelConfigVersion());
+        } else if ("scripted".equalsIgnoreCase(provider)) {
+            preparationGateway = new LocalPreparationGateway();
+            turnGateway = new LocalTurnGateway();
+        } else {
+            throw new IllegalArgumentException("interview.model.provider only supports scripted or mimo");
+        }
         PersistentInterviewPreparationService preparation = new PersistentInterviewPreparationService(
-                new InterviewEngine(), invariants, store, codec, verifier, new LocalPreparationGateway(),
+                new InterviewEngine(), invariants, store, codec, verifier, preparationGateway,
                 new ResumeSanitizer(), new LanguageHintDetector(), catalog, ids, clock, transactions);
         DecisionPolicy decisions = new DecisionPolicy();
         QuestionPolicy questions = new QuestionPolicy();
         PersistentInterviewApplicationService interview = new PersistentInterviewApplicationService(
                 new InterviewEngine(decisions, questions, new TopicResultProjector(), invariants), decisions, questions,
-                invariants, store, codec, verifier, new LocalTurnGateway(), TurnFailureInjector.NONE, ids, clock, transactions);
+                invariants, store, codec, verifier, turnGateway, TurnFailureInjector.NONE, ids, clock, transactions);
         return new InterviewJourneyService(preparation, interview, new InterviewRecoveryService(store, verifier, clock), store);
     }
 

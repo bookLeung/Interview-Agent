@@ -9,11 +9,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class DefaultTestIsolationTest {
     @Test
-    void defaultSuiteExplicitlyDisablesRealModelAndProductionCodeDoesNotReadProcessEnvironment() throws Exception {
+    void defaultSuiteDisablesRealModelAndOnlyExplicitProviderConfigCanReadProcessEnvironment() throws Exception {
         assertThat(System.getProperty("interview.real-model.enabled")).isEqualTo("false");
         try (var files = Files.walk(Path.of("src/main/java"))) {
             assertThat(files.filter(Files::isRegularFile)
                     .filter(path -> path.toString().endsWith(".java"))
+                    .filter(path -> !path.endsWith(Path.of("adapter", "model", "mimo", "MimoEnvironmentConfig.java")))
                     .map(this::readUnchecked)
                     .noneMatch(text -> text.contains("System.getenv")))
                     .isTrue();

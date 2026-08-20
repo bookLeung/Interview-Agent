@@ -10,6 +10,11 @@ public final class MimoEnvironmentConfig {
     private MimoEnvironmentConfig() {
     }
 
+    /** 仅供显式选择 mimo 运行模式时调用；默认应用路径不会进入此方法。 */
+    public static MimoModelConfig fromProcessEnvironment() {
+        return from(System.getenv());
+    }
+
     public static MimoModelConfig from(Map<String, String> environment) {
         String apiKey = required(environment, API_KEY_VARIABLE);
         String host = environment.get(API_BASE_URL_VARIABLE);

@@ -1,8 +1,8 @@
 target/
+data/
 .idea/
 *.iml
 *.log
 eval/reports/*
 !eval/reports/.gitkeep
-/docs
 AGENTS.md
